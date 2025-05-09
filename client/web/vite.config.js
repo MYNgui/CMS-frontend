@@ -5,6 +5,14 @@ import path from "path";
 export default defineConfig({
   base: '/',
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      // 1. Ensure it's not accidentally externalized
+      external: [
+        "react-router-dom"
+      ],
+    }
+  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../shared"),
