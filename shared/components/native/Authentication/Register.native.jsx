@@ -12,7 +12,7 @@ function Register({ navigation }) {
     setMessage("");
 
     try {
-      const response = await fetch("http://10.0.2.2:5000/api/auth/register", {
+      const response = await fetch("http://10.0.2.2/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),

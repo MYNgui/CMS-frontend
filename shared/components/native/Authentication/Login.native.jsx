@@ -12,7 +12,7 @@ function Login({ navigation }) {
     setMessage("");
 
     try {
-      const response = await fetch("http://10.0.2.2:5000/api/auth/validateLogin", {
+      const response = await fetch("http://10.0.2.2/api/auth/validateLogin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

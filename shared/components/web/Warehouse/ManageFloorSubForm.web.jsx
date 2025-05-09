@@ -169,7 +169,7 @@ function ManageFloorSubForm({ warehouseCode, open, onClose, onSuccess, floor, vi
     useEffect(() => {
         const fetchShelves = async () => {
             try {
-              const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/shelves/getShelvesByFloorCodeWarehouseCode/${warehouseCode}/${floor.floorCode}`);
+              const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/shelves/getShelvesByFloorCodeWarehouseCode/${warehouseCode}/${floor.floorCode}`);
               if(response.data != null && response.data.length > 0) {
                 let allShelves = response.data;
                 let floorShelves = [];
@@ -237,11 +237,11 @@ function ManageFloorSubForm({ warehouseCode, open, onClose, onSuccess, floor, vi
             let action = '';
             if (floor) {
               // Edit existing floor
-              await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/floors/updateFloor/${floor.warehouseCode}/${origFloorCode}`, floorObj);
+              await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/floors/updateFloor/${floor.warehouseCode}/${origFloorCode}`, floorObj);
               action = 'U';
             } else {
               // Create new floor
-              await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/floors/createFloor`, floorObj);
+              await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/floors/createFloor`, floorObj);
               action = 'C';
             }
 
@@ -273,10 +273,10 @@ function ManageFloorSubForm({ warehouseCode, open, onClose, onSuccess, floor, vi
                     let shelfId = shelfitem.shelfId;
                     if (shelfId !== '') {
                       // Edit existing shelf
-                      await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/shelves/updateShelf/${shelfId}`, shelfObj);
+                      await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/shelves/updateShelf/${shelfId}`, shelfObj);
                     } else {
                       // Create new shelf
-                      await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/shelves/createShelf`, shelfObj);
+                      await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/shelves/createShelf`, shelfObj);
                     } 
                 });
     
@@ -366,7 +366,7 @@ function ManageFloorSubForm({ warehouseCode, open, onClose, onSuccess, floor, vi
 
     const checkBeforeDelete = async(id) => {
         try {
-            await axios.delete(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/shelves/deleteShelf/${id}`);
+            await axios.delete(`${import.meta.env.VITE_CMS_BACKEND_URL}/crud/shelves/deleteShelf/${id}`);
             showDialog('Shelf deleted successfully', 
               [
                 {

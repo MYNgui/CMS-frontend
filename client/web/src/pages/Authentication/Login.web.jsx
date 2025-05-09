@@ -13,7 +13,7 @@ function Login() {
     setMessage("");
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/api/auth/validateLogin`, {
+      const response = await fetch(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/auth/validateLogin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

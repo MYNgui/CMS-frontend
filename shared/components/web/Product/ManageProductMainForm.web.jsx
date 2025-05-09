@@ -159,7 +159,7 @@ function ManageProductMainForm({ sidebarIsCollapsed }) {
         product.productImage,
     ]);
 
-    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
+    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/crud`;
 
     // Axios instance for API requests
     const api = axios.create({

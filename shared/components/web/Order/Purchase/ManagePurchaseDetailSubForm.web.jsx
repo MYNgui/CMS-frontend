@@ -125,7 +125,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
     const [selectedODSupplier, setSelectedODSupplier] = useState(null);
     const [productList, setProductList] = useState([]);
 
-    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
+    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/crud`;
 
     // Axios instance for API requests
     const api = axios.create({
