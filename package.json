@@ -1,0 +1,16 @@
+{
+  "name": "cms",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "server",
+      "database",
+      "client/web",
+      "client/mobile",
+      "shared"
+    ]
+  },
+  "noHoist": [
+    "**"
+  ]
+}

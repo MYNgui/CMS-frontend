@@ -1,0 +1,6 @@
+# Ignore these directories
+client/mobile/
+database/
+node_modules/
+sample_screens_&_pages/
+server/

@@ -1,0 +1,10 @@
+packages:
+  - "server"
+  - "database"
+  - "client/web"
+  - "client/mobile"
+  - "shared"
+
+
+hoistPattern: ["*"]
+shamefully-hoist: true

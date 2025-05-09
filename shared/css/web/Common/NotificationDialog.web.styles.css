@@ -1,0 +1,116 @@
+/* Overlay covers the whole screen */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px); /* More intense blur for modern effect */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+/* Popup container */
+.dialog-popup {
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  max-width: 480px;
+  animation: fadeInScale 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+/* Dialog box content */
+.dialog-box {
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Dialog content area with new lines */
+.dialog-content {
+  font-size: 1rem;
+  color: #333;
+  line-height: 1.6;
+  text-align: center;
+  white-space: pre-line; /* Allows content to display new lines */
+}
+
+/* Button container */
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Base button style */
+.dialog-button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px; /* Space between icon and text */
+}
+
+/* Confirm button (blue gradient) */
+.dialog-confirm {
+  background: linear-gradient(to right, #4facfe, #00f2fe);
+  color: white;
+}
+
+.dialog-confirm:hover {
+  background: linear-gradient(to right, #00c6ff, #0072ff);
+}
+
+/* Cancel button (light gray) */
+.dialog-close {
+  background: #f0f0f0;
+  color: #555;
+}
+
+.dialog-close:hover {
+  background: #e0e0e0;
+}
+
+/* Icon and text styles for error, warning, etc. */
+.dialog-icon {
+  font-size: 1.25rem;
+}
+
+/* Animations */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .dialog-popup {
+    max-width: 100%;
+    margin: 0 1rem;
+  }
+
+  .dialog-button {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+}
