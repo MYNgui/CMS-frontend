@@ -3,17 +3,11 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 export default defineConfig({
-  root: path.resolve(__dirname, './'),
   plugins: [react()],
   build: {
     outDir: './dist',
     emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        main: path.resolve(__dirname, 'index.html'),
-        // Add other HTML entries if needed
-      }
-    }
+    copyPublicDir: true // Ensures public/_redirects is copied
   },
   resolve: {
     alias: {
