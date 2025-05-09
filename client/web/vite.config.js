@@ -5,9 +5,14 @@ import path from "path";
 export default defineConfig({
   plugins: [react()],
   build: {
-    outDir: './dist',
+    outDir: '../dist',
     emptyOutDir: true,
-    copyPublicDir: true // Ensures public/_redirects is copied
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        // Add other HTML entries if needed
+      }
+    }
   },
   resolve: {
     alias: {
