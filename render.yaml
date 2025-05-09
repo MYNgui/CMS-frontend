@@ -1,0 +1,5 @@
+# render.yaml
+services:
+  - type: web
+    name: CMS-frontend
+    rootDir: client/web  # No special handling
