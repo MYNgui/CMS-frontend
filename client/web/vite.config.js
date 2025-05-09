@@ -4,11 +4,6 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
-  base: '/', // For root domain deployment
-  build: {
-    outDir: '../../dist', // Builds outside the "web" folder
-    emptyOutDir: true,
-  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../shared"),
