@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: CMS-frontend
+    env: static
+    buildCommand: cd client/web && pnpm install && pnpm run build
+    staticPublishPath: "./client/web/dist"
