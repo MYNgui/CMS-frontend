@@ -1,6 +1,6 @@
 services:
   - type: static
-    name: my-react-frontend
+    name: CMS-frontend
     spa: true  # Enables SPA fallback
     routes:
       - path: /*
