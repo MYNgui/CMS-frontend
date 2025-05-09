@@ -39,6 +39,8 @@ touch hooks/useLocation.js
   npm install stylis stylis-plugin-rtl
   npm install @tanstack/react-table @tanstack/react-virtual
   npm install @react-pdf/renderer file-saver
+  npm install path
+  npm install @vitejs/plugin-react
 
 
 
