@@ -27,12 +27,21 @@ export default defineConfig({
     outDir: './dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: path.resolve(__dirname, 'index.html')
+      input: path.resolve(__dirname, 'index.html'),
+      output: {
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          router: ['react-router-dom']
+        }
+      }
     },
   },
   preview: {
     headers: {
       'Cache-Control': 'no-cache',
-    }
+    },
+    port: process.env.PORT || 4173,
+    host: true,
+    strictPort: true
   }
 })
