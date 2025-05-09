@@ -1,6 +1,0 @@
-services:
-  - type: static
-    name: CMS-frontend
-    spa: true  # Enables SPA fallback
-    buildCommand: cd client/web && pnpm install && npm run build
-    publishDir: client/web/dist

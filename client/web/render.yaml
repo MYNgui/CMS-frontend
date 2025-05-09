@@ -1,0 +1,10 @@
+# client/web/render.yaml
+service:
+  type: static
+  name: CMS-frontend
+  spa: true                 # Critical for SPA routes
+  buildCommand: pnpm install && npm run build
+  publishDir: ./dist        # Relative to render.yaml's location
+  envVars:
+    - key: VITE_CMS_BACKEND_URL
+      value: https://cms-backend-cmqp.onrender.com
