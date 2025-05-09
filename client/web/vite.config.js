@@ -7,8 +7,9 @@ export default defineConfig({
   resolve: {
     alias: {
       // Add these specific aliases
-      'react-router': path.resolve(__dirname, './node_modules/react-router'),
-      'react-router-dom': path.resolve(__dirname, './node_modules/react-router-dom')
+      'react-router': path.resolve(__dirname, 'node_modules/react-router'),
+      'react-router-dom': path.resolve(__dirname, 'node_modules/react-router-dom'),
+      'react-router/dom': path.resolve(__dirname, 'node_modules/react-router-dom') // Critical fix
     }
   },
   optimizeDeps: {
