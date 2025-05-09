@@ -17,6 +17,7 @@ export default defineConfig({
       strict: false, // ✅ Allow access to files outside project root
       allow: [path.resolve(__dirname, "../../shared")], // ✅ Explicitly allow shared folder
     },
+    historyApiFallback: true
   },
   optimizeDeps: {
     include: ["react", "react-dom"], // ✅ Ensure dependencies are optimized
