@@ -23,6 +23,12 @@ export default defineConfig({
     commonjsOptions: {
       include: [/node_modules/], // Process CJS deps in node_modules
       transformMixedEsModules: true
+    },
+    outDir: './dist',
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html')
+      }
     }
   }
 })

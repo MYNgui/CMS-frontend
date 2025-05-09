@@ -1,5 +1,15 @@
-# render.yaml
 services:
-  - type: web
+  - type: web  # Must be web service (not static)
     name: CMS-frontend
-    rootDir: client/web  # No special handling
+    env: node
+    buildCommand: |
+      cd client/web
+      pnpm install
+      pnpm run build
+    startCommand: |
+      cd client/web
+      npx vite preview --port $PORT --host 0.0.0.0
+    routes:
+      - type: rewrite
+        source: '/*'
+        destination: '/index.html'
