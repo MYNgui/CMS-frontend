@@ -2,13 +2,5 @@ services:
   - type: static
     name: CMS-frontend
     spa: true  # Enables SPA fallback
-    routes:
-      - path: /*
-        headers:
-          Cache-Control: no-cache
-    env: node
     buildCommand: cd client/web && pnpm install && npm run build
     publishDir: client/web/dist
-    envVars:
-      - key: VITE_CMS_BACKEND_URL
-        value: https://cms-frontend-lyzs.onrender.com
