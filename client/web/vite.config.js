@@ -20,6 +20,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["react", "react-dom"], // ✅ Ensure dependencies are optimized
+    include: ["react", "react-dom", "react-router-dom"], // ✅ Ensure dependencies are optimized
   },
 });
