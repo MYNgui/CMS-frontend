@@ -37,7 +37,7 @@ export default defineConfig({
     },
   },
   preview: {
-    allowedHosts: 'cms-frontend-vy64.onrender.com',
+    allowedHosts: ['cms-frontend-vy64.onrender.com'],
     headers: {
       'Cache-Control': 'no-cache',
     },
