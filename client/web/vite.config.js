@@ -7,7 +7,10 @@ export default defineConfig({
   build: {
     outDir: './dist',
     emptyOutDir: true,
-    copyPublicDir: true // Ensures public/_redirects is copied
+    copyPublicDir: true, // Ensures public/_redirects is copied
+    rollupOptions: {
+      external: [], // Ensure react-router-dom isn't externalized
+    },
   },
   resolve: {
     alias: {
@@ -25,6 +28,6 @@ export default defineConfig({
     historyApiFallback: true
   },
   optimizeDeps: {
-    include: ["react", "react-dom"], // ✅ Ensure dependencies are optimized
+    include: ["react", "react-dom", "react-router-dom"], // ✅ Ensure dependencies are optimized
   },
 });
