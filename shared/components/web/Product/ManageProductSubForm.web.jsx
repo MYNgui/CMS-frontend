@@ -44,7 +44,7 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
       margin: 0, // No extra margin
     };
 
-    const API_URL = "http://localhost:5000/crud";
+    const API_URL = `http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
 
     // Axios instance for API requests
     const api = axios.create({
@@ -107,11 +107,11 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
         let action = '';
         if (product) {
           // Edit existing product
-          await axios.put(`http://localhost:5000/crud/products/updateProductById/${product.productCode}`, values);
+          await axios.put(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/products/updateProductById/${product.productCode}`, values);
           action = 'U';
         } else {
           // Create new product
-          await axios.post('http://localhost:5000/crud/products/createProduct', values);
+          await axios.post(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/products/createProduct`, values);
           action = 'C';
         }
         resetForm();
@@ -164,7 +164,7 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
         //Custom define value
         formData.append("directory", "product")
     
-        let response = await fetch("http://localhost:5000/comm/images/uploadImage", {
+        let response = await fetch(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/comm/images/uploadImage`, {
           method: "POST",
           body: formData,
         });

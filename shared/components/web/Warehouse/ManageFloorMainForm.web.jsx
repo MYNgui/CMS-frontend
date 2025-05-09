@@ -18,7 +18,7 @@ function ManageFloorMainForm({ navigateToWarehouse, navigateToCanvas }) {
   useEffect(() => {
     const fetchWarehouses = async () => {
       try {
-        const response = await axios.get("http://localhost:5000/crud/warehouses/getWarehouses");
+        const response = await axios.get(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/warehouses/getWarehouses`);
         setWarehouses(response.data);
       } catch (error) {
         console.error("Failed to fetch warehouses:", error);
@@ -65,7 +65,7 @@ function ManageFloorMainForm({ navigateToWarehouse, navigateToCanvas }) {
 
     try {
       const response = await axios.get(
-        `http://localhost:5000/crud/floors/getFloors/${warehouse.warehouseCode}`
+        `http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/floors/getFloors/${warehouse.warehouseCode}`
       );
       setFloors(response.data);
     } catch (error) {

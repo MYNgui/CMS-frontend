@@ -18,7 +18,7 @@ const UploadPreviewImage = ({ frameWidth, frameHeight, previewWidth, previewHeig
 
   useEffect(() => {
     if (imagePath !== null) {
-      setImage(`http://localhost:5000/comm/images/getImage?filePath=${imagePath}`);
+      setImage(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/comm/images/getImage?filePath=${imagePath}`);
     }
   }, [imagePath]);
 

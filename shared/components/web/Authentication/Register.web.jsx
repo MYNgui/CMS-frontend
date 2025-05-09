@@ -14,7 +14,7 @@ function Register() {
         setMessage(""); // Clear any previous messages
     
         try {
-          const response = await fetch("http://localhost:5000/api/auth/register", {
+          const response = await fetch(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/api/auth/register`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, email, password }),

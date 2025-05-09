@@ -13,7 +13,7 @@ function Login() {
     setMessage("");
 
     try {
-      const response = await fetch("http://localhost:5000/api/auth/validateLogin", {
+      const response = await fetch(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/api/auth/validateLogin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -28,6 +28,7 @@ function Login() {
       }
     } catch (error) {
       setMessage("Server error. Please try again.");
+      console.log(error);
     }
   }
 

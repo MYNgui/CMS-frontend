@@ -204,7 +204,7 @@ function ManageContactMainForm({ sidebarIsCollapsed }) {
         contact.contactPersons
     ]);
 
-    const API_URL = "http://localhost:5000/crud";
+    const API_URL = `http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
 
     // Axios instance for API requests
     const api = axios.create({
