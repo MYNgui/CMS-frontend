@@ -50,11 +50,11 @@ function ManageWarehouseSubForm({ open, onClose, onSuccess, warehouse }) {
         let action = '';
         if (warehouse) {
           // Edit existing inventory
-          await axios.put(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/warehouses/updateWarehouse/${warehouse.warehouseCode}`, values);
+          await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/warehouses/updateWarehouse/${warehouse.warehouseCode}`, values);
           action = 'U';
         } else {
           // Create new inventory
-          await axios.post(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/warehouses/createWarehouse`, values);
+          await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/warehouses/createWarehouse`, values);
           action = 'C';
         }
 

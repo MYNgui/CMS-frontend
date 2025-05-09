@@ -25,7 +25,7 @@ const companyProfileValidationSchema = yup.object({
 function CompanyProfile({ sidebarIsCollapsed }) {
     const location = useLocation(); // Get the current page path
     const [isLoading, setIsLoading] = useState(false); // State to track loading
-    const API_URL = `http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
+    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
     // Axios instance for API requests
     const api = axios.create({
         baseURL: API_URL,
@@ -54,12 +54,12 @@ function CompanyProfile({ sidebarIsCollapsed }) {
             let displayMessage = '';
             if (company.length > 0) {
               // Edit existing product
-              await axios.put(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/company/updateCompany/${company[0].id}`, values);
+              await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/company/updateCompany/${company[0].id}`, values);
               action = 'U';
               displayMessage = 'Company Profile successfully updated.';
             } else {
               // Create new product
-              await axios.post(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/company/createCompany`, values);
+              await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/company/createCompany`, values);
               action = 'C';
               displayMessage = 'Company Profile successfully created.';
             }

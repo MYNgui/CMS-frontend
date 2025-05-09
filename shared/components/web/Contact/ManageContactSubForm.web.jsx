@@ -57,7 +57,7 @@ function ManageContactSubForm({ open, onClose, onSuccess, contact }) {
       margin: 0, // No extra margin
     };
     
-    const API_URL = `http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
+    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud`;
 
     // Axios instance for API requests
     const api = axios.create({
@@ -117,11 +117,11 @@ function ManageContactSubForm({ open, onClose, onSuccess, contact }) {
 
             if (contact) {
             // Edit existing contact
-            await axios.put(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/contacts/updateContact/${contact.contactCode}`, values);
+            await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/contacts/updateContact/${contact.contactCode}`, values);
             action = 'U';
             } else {
             // Create new contact
-            await axios.post(`http://${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/contacts/createContact`, values);
+            await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}:5000/crud/contacts/createContact`, values);
             action = 'C';
             }
             resetForm();
