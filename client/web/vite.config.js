@@ -4,6 +4,11 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    outDir: './dist',
+    emptyOutDir: true,
+    copyPublicDir: true // Ensures public/_redirects is copied
+  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../shared"),
