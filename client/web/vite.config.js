@@ -9,7 +9,18 @@ export default defineConfig({
     emptyOutDir: true,
     copyPublicDir: true, // Ensures public/_redirects is copied
     rollupOptions: {
-      external: [], // Ensure react-router-dom isn't externalized
+      // 1. Ensure it's not accidentally externalized
+      external: [
+        // Don't include react-router-dom here
+      ],
+      
+      // 2. Explicit dependency handling
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'router-vendor': ['react-router-dom']
+        }
+      }
     },
   },
   resolve: {
