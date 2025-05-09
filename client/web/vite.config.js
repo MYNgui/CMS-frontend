@@ -4,25 +4,6 @@ import path from "path";
 
 export default defineConfig({
   plugins: [react()],
-  build: {
-    outDir: './dist',
-    emptyOutDir: true,
-    copyPublicDir: true, // Ensures public/_redirects is copied
-    rollupOptions: {
-      // 1. Ensure it's not accidentally externalized
-      external: [
-        // Don't include react-router-dom here
-      ],
-      
-      // 2. Explicit dependency handling
-      output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'router-vendor': ['react-router-dom']
-        }
-      }
-    },
-  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../shared"),
@@ -36,9 +17,8 @@ export default defineConfig({
       strict: false, // ✅ Allow access to files outside project root
       allow: [path.resolve(__dirname, "../../shared")], // ✅ Explicitly allow shared folder
     },
-    historyApiFallback: true
   },
   optimizeDeps: {
-    include: ["react", "react-dom", "react-router-dom"], // ✅ Ensure dependencies are optimized
+    include: ["react", "react-dom"], // ✅ Ensure dependencies are optimized
   },
 });
