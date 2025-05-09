@@ -1,8 +1,8 @@
 # client/web/render.yaml
 service:
-  type: static
+  type: web
   name: CMS-frontend
-  # rootDir: client/web
+  rootDir: client/web
   spa: true                 # Critical for SPA routes
   buildCommand: cd client/web && pnpm install && npm run build
   publishDir: client/web/dist        # Relative to render.yaml's location
