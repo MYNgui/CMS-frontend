@@ -24,11 +24,15 @@ export default defineConfig({
       include: [/node_modules/], // Process CJS deps in node_modules
       transformMixedEsModules: true
     },
-    outDir: './dist',
+    outDir: '../dist',
+    emptyOutDir: true,
     rollupOptions: {
-      input: {
-        main: path.resolve(__dirname, 'index.html')
-      }
+      input: path.resolve(__dirname, 'index.html')
+    },
+  },
+  preview: {
+    headers: {
+      'Cache-Control': 'no-cache',
     }
   }
 })

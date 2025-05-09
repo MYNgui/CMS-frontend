@@ -1,5 +1,5 @@
 services:
-  - type: web  # Must be web service (not static)
+  - type: web  # Must be web service, NOT static
     name: CMS-frontend
     env: node
     buildCommand: |
@@ -13,3 +13,8 @@ services:
       - type: rewrite
         source: '/*'
         destination: '/index.html'
+    headers:
+      - key: Cache-Control
+        value: no-cache
+      - key: X-Render-SPA-Fallback
+        value: "true"
