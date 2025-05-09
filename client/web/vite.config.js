@@ -3,16 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 export default defineConfig({
-  base: '/',
   plugins: [react()],
-  build: {
-    rollupOptions: {
-      // 1. Ensure it's not accidentally externalized
-      external: [
-        "react-router-dom"
-      ],
-    }
-  },
   resolve: {
     alias: {
       "@shared": path.resolve(__dirname, "../../shared"),
@@ -28,6 +19,6 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ["react", "react-dom", "react-router-dom"], // ✅ Ensure dependencies are optimized
+    include: ["react", "react-dom"], // ✅ Ensure dependencies are optimized
   },
 });
