@@ -71,6 +71,7 @@ touch hooks/useLocation.js
   pnpm add @react-navigation/drawer
   pnpm add react-native-paper
   npx react-native link react-native-vector-icons
+  pnpm add metro-react-native-babel-preset
 
   /client/mobile/android/app/build.gradle, put below in 'dependencies':
   implementation project(':react-native-vector-icons')
@@ -80,6 +81,8 @@ touch hooks/useLocation.js
   project(':react-native-vector-icons').projectDir = new File(rootProject.projectDir, '../node_modules/react-native-vector-icons/android')
 
   
+  use this:
+  pnpm install --shamefully-hoist
 
 
 
