@@ -234,7 +234,7 @@ function ManageWarehouseMainForm({ sidebarIsCollapsed }) {
         defaultLocation={defaultLocation}
         locationData={warehouses}
         onMarkerSelected={(loc) => {
-          console.log(loc);
+          //console.log(loc);
           setSelectedLocation([loc.latitude, loc.longitude]);
           handleMarkerClick(loc.id);
         }}

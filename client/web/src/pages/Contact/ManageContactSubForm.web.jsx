@@ -127,7 +127,7 @@ function ManageContactSubForm({ open, onClose, onSuccess, contact }) {
             resetForm();
             onSuccess(action);
             onClose();
-            console.log(values);
+            //console.log(values);
         } catch (error) {
             console.error('Error saving contact:', error);
             alert('Failed to save the contact. Please try again.');

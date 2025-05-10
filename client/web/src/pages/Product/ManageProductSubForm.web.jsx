@@ -53,7 +53,7 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
 
     useEffect(() => {
       fetchSuppliers();
-      console.log(product);
+      //console.log(product);
       if(product) {
         suppliers.forEach(supplier => {
           if(supplier.supplierCode === product.supplierCode) {
@@ -84,7 +84,7 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
             suppliersList.push(supplierObj);
           });
           setSuppliers(suppliersList);
-          console.log(suppliersList)
+          //console.log(suppliersList)
         }
       } catch (error) {
         console.error('Error fetching Suppliers:', error);
@@ -97,7 +97,7 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
 
         if(values.productImage !== '') {
           imagePath = await uploadFileInChunks(values.productImage);
-          console.log(imagePath);
+          //console.log(imagePath);
         }
 
         if(imagePath !== null) {
@@ -169,13 +169,13 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
           body: formData,
         });
 
-        console.log(response);
+        //console.log(response);
 
         const resultData = await response.json();
         if (resultData.fileName) {
           console.log("Uploaded File Name:", resultData.fileName);
-          console.log("Uploaded File Path:", resultData.filePath); // Use this to display or access the file
-          console.log("Uploaded File URL:", resultData.fileURL);
+          //console.log("Uploaded File Path:", resultData.filePath); // Use this to display or access the file
+          //console.log("Uploaded File URL:", resultData.fileURL);
 
           res = resultData.filePath;
         }

@@ -138,7 +138,7 @@ function ManageSaleDetailMainForm({ selectedOrder, onBack }) {
 
     const handleSubmit = async (values, { resetForm }) => {
         try {
-          console.log(values);
+          //console.log(values);
           
           setIsPreviewOpen(true);
         } catch (error) {
@@ -217,7 +217,7 @@ function ManageSaleDetailMainForm({ selectedOrder, onBack }) {
         try 
       {
         const response = await api.get(`/contacts/getContactsByType/CUS`);
-        console.log(response.data);
+        //console.log(response.data);
         
         let customersData = response.data;
         let resultList = [];
@@ -271,7 +271,7 @@ function ManageSaleDetailMainForm({ selectedOrder, onBack }) {
             const response = await api.get(`/orders/getAllOrderDetails/${selectedOrder.orderCode}`);
             let tmpSelectedOrder = selectedOrder;
             tmpSelectedOrder.orderDetail = response.data;
-            console.log(tmpSelectedOrder);
+            //console.log(tmpSelectedOrder);
             setOrder(tmpSelectedOrder);
             hideLoadingSpinner();
             } catch (error) {
@@ -368,7 +368,7 @@ function ManageSaleDetailMainForm({ selectedOrder, onBack }) {
 
                     const previewPdfInNewTab = async (order) => {
                         const blob = await pdf(<ReceiptGenerator order={order} />).toBlob();
-                        console.log(blob);
+                        //console.log(blob);
                         const blobUrl = URL.createObjectURL(blob);
                         window.open(blobUrl, '_blank', 'noopener,noreferrer'); // let user print / download
                     };
@@ -385,7 +385,7 @@ function ManageSaleDetailMainForm({ selectedOrder, onBack }) {
                                 
                                 order = response.data;
 
-                                console.log(order);
+                                //console.log(order);
 
                                 setIsPreviewOpen(false);
 

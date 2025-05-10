@@ -139,12 +139,12 @@ function ManageSaleDetailSubForm({ open, onClose, onSuccess, orderDetail, select
         let selectedSUPCode = selectedSupplier;
         let selectedSupplierData = supplierList.find(s => s.supplierCode === selectedSUPCode) || '';
         setSelectedODSupplier(selectedSupplierData); 
-        console.log(selectedODSupplier);
+        //console.log(selectedODSupplier);
       }
     }, [orderDetail]);
 
     useEffect(() => {
-      console.log(selectedSupplier);
+      //console.log(selectedSupplier);
       fetchSupplierList(selectedSupplier);
       // Set Company Name (order by) details IF read
       let selectedSUPCode = selectedSupplier;
@@ -161,7 +161,7 @@ function ManageSaleDetailSubForm({ open, onClose, onSuccess, orderDetail, select
         try 
       {
         const response = await api.get(`/contacts/getContactsByType/CUS`);
-        console.log(response.data);
+        //console.log(response.data);
         
         let customersData = response.data;
         let resultList = [];
@@ -187,7 +187,7 @@ function ManageSaleDetailSubForm({ open, onClose, onSuccess, orderDetail, select
       try 
       {
         const response = await api.get(`/contacts/getContactsByType/SUP`);
-        console.log(response.data);
+        //console.log(response.data);
         
         let suppliersData = response.data;
         let resultList = [];
@@ -213,7 +213,7 @@ function ManageSaleDetailSubForm({ open, onClose, onSuccess, orderDetail, select
       try 
       {
         const response = await api.get(`/products/getProductsBySupplier/${supplierCode}`);
-        console.log(response.data);
+        //console.log(response.data);
 
         setProductList(response.data); 
       } catch (error) {
@@ -231,7 +231,7 @@ function ManageSaleDetailSubForm({ open, onClose, onSuccess, orderDetail, select
           action = 'C';
         }
 
-        console.log(values);
+        //console.log(values);
         resetForm();
         onSuccess(values, action);
         onClose();

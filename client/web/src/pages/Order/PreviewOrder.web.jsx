@@ -34,7 +34,7 @@ const PreviewOrder = ({ order, isPreviewOpen, onSuccess, onClose }) => {
 
   const handleSubmit = async () => {
     try {
-      console.log(order);
+      //console.log(order);
       onSuccess(order);
     } catch (error) {
       console.error('Error submit purchase order:', error);
@@ -245,7 +245,7 @@ const PreviewOrder = ({ order, isPreviewOpen, onSuccess, onClose }) => {
     try 
     {
       const response = await api.get(`/products/getAllProducts`);
-      console.log(response.data);
+      //console.log(response.data);
 
       setProductList(response.data); 
     } catch (error) {

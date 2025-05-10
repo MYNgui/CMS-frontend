@@ -46,7 +46,7 @@ function ManageWarehouseSubForm({ open, onClose, onSuccess, warehouse }) {
 
     const handleSubmit = async (values, { resetForm }) => {
       try {
-        console.log(values);
+        //console.log(values);
         let action = '';
         if (warehouse) {
           // Edit existing inventory

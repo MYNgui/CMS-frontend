@@ -217,7 +217,7 @@ function ManageContactMainForm({ sidebarIsCollapsed }) {
             showLoadingSpinner();
             if(type === 'ALL') {
                 const response = await api.get('/contacts/getAllContacts');
-                console.log(response);
+                //console.log(response);
                 setContacts(response.data);
             }
             else {

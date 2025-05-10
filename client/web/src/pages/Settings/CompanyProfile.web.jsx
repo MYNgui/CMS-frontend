@@ -49,7 +49,7 @@ function CompanyProfile({ sidebarIsCollapsed }) {
 
     const handleSubmit = async (values, { resetForm }) => {
         try {
-            console.log(values);
+            //console.log(values);
             let action = '';
             let displayMessage = '';
             if (company.length > 0) {

@@ -49,11 +49,11 @@ const Map = ({ mapSize, viewMode, disabled, onMarkerSelected, locationData, reco
         }
 
         if (newLocation) {
-            console.log("Updated newLocation:", newLocation);
+            //console.log("Updated newLocation:", newLocation);
         }
 
         if (selectedLocation) {
-            console.log("Updated selectedLocation:", selectedLocation);
+            //console.log("Updated selectedLocation:", selectedLocation);
         }
     }, [locationData, locations, newLocation, selectedLocation]);
     

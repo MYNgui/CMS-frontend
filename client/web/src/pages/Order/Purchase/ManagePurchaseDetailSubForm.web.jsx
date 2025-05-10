@@ -138,7 +138,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
         let selectedSUPCode = orderDetail.contactCode;
         let selectedSupplierData = supplierList.find(s => s.supplierCode === selectedSUPCode) || '';
         setSelectedODSupplier(selectedSupplierData); 
-        console.log(selectedODSupplier);
+        //console.log(selectedODSupplier);
       }
     }, [orderDetail]);
 
@@ -157,7 +157,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
       try 
       {
         const response = await api.get(`/contacts/getContactsByType/SUP`);
-        console.log(response.data);
+        //console.log(response.data);
           
         let updatedList = [...response.data].filter(supplier => supplier.contactCode !== selectedSupplier);
 
@@ -185,7 +185,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
       try 
       {
         const response = await api.get(`/products/getProductsBySupplier/${supplierCode}`);
-        console.log(response.data);
+        //console.log(response.data);
 
         setProductList(response.data); 
       } catch (error) {
@@ -203,7 +203,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
           action = 'C';
         }
 
-        console.log(values);
+        //console.log(values);
         resetForm();
         onSuccess(values, action);
         onClose();
@@ -295,7 +295,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
 
                   let selectedSUPCode = event.target.value;
                   let selectedSupplierData = supplierList.find(s => s.supplierCode === selectedSUPCode) || '';
-                  console.log(selectedSupplierData);
+                  //console.log(selectedSupplierData);
                   setSelectedODSupplier(selectedSupplierData);
                 }
                 
