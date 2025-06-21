@@ -424,9 +424,9 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
                                     },
                                     {
                                       field: 'productCode',
-                                      headerName: 'Item Name',
+                                      headerName: 'Product Name',
                                       width: 350,
-                                      editable: true,
+                                      editable: viewMode ? false : true,
                                       cellClassName: (params) => {
                                         const isEmpty = !params.value || params.value === '';
                                         return isEmpty ? 'required-cell' : '';
@@ -496,7 +496,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
                                       field: 'quantity',
                                       headerName: 'Qty',
                                       width: 150,
-                                      editable: true,
+                                      editable: viewMode ? false : true,
                                       type: 'number',
                                       cellClassName: (params) => {
                                         const isEmpty = !params.value || params.value === 0;
@@ -508,7 +508,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
                                       field: 'price',
                                       headerName: 'Price (RM)',
                                       width: 250,
-                                      editable: true,
+                                      editable: viewMode ? false : true,
                                       type: 'number',
                                       cellClassName: (params) => {
                                         const isEmpty = params.value === null;
@@ -520,7 +520,7 @@ function ManagePurchaseDetailSubForm({ open, onClose, onSuccess, orderDetail, se
                                       field: 'discount',
                                       headerName: 'Discount (%)',
                                       width: 150,
-                                      editable: true,
+                                      editable: viewMode ? false : true,
                                       type: 'number',
                                       cellClassName: (params) => {
                                         const isEmpty = params.value === null;

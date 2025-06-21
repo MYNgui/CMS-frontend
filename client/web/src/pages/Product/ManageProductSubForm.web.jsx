@@ -256,11 +256,11 @@ function ManageProductSubForm({ open, onClose, onSuccess, product }) {
                     <div style={{
                       display: 'inline-block',
                       position: 'absolute',
-                      marginLeft: '80px',
+                      marginLeft: '150px',
                     }}>
                       <UploadPreviewImage
-                        frameWidth="500px"
-                        frameHeight="500px"
+                        frameWidth="400px"
+                        frameHeight="400px"
                         recordId={product ? product.id : ''}
                         onImgUpload={
                           (imgData) => {

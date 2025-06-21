@@ -122,6 +122,7 @@ CREATE DATABASE CMS;
 CREATE DATABASE GTS;
 
 RUN IF GOT ANY CHANGES ON DB: npx knex migrate:make create_users_table (after : is for naming only)
+npx knex migrate:make {your_name}
 RUN: npx knex migrate:latest
 
 RUN IF NEED INSERT/UPDATE/DELETE ON DB: npx knex seed:make 01_cities

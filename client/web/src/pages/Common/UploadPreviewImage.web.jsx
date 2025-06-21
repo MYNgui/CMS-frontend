@@ -1,37 +1,44 @@
-// Import required libraries
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   Button,
-  TextField,
   IconButton,
 } from "@mui/material";
-import PhotoCamera from "@mui/icons-material/PhotoCamera";
-import axios from 'axios';
+import { PhotoCamera, Delete } from "@mui/icons-material";
 
-const UploadPreviewImage = ({ frameWidth, frameHeight, previewWidth, previewHeight, recordId, onImgUpload, imagePath, viewMode }) => {
+const UploadPreviewImage = ({
+  frameWidth,
+  frameHeight,
+  previewWidth,
+  previewHeight,
+  recordId,
+  onImgUpload,
+  imagePath,
+  viewMode,
+}) => {
   const [image, setImage] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef();
 
   useEffect(() => {
     if (imagePath !== null) {
-      setImage(`${import.meta.env.VITE_CMS_BACKEND_URL}/comm/images/getImage?filePath=${imagePath}`);
+      setImage(
+        `${import.meta.env.VITE_CMS_BACKEND_URL}/comm/images/getImage?filePath=${imagePath}`
+      );
     }
   }, [imagePath]);
 
-  const fieldId = "upload-button" + (recordId ? '-' + recordId : '');
-
-  // Handle file selection
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
+  const handleFile = (file) => {
+    if (file && file.type.startsWith("image/")) {
       const reader = new FileReader();
       reader.onload = (e) => {
         setImage(e.target.result);
-        if(!viewMode) {
+        if (!viewMode) {
           onImgUpload(file);
         }
       };
@@ -39,62 +46,149 @@ const UploadPreviewImage = ({ frameWidth, frameHeight, previewWidth, previewHeig
     }
   };
 
+  const handleFileChange = (event) => {
+    const file = event.target.files[0];
+    handleFile(file);
+  };
+
+  const handleClickFrame = () => {
+    if (image) {
+      setPreviewOpen(true);
+    } else if (!viewMode) {
+      fileInputRef.current?.click();
+    }
+  };  
+
+  const handleClickImage = (e) => {
+    e.stopPropagation(); // prevent triggering file upload
+    if (image) {
+      setPreviewOpen(true);
+    }
+  };
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    setImage(null);
+    fileInputRef.current.value = null;
+    if (!viewMode) {
+      onImgUpload(null);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!viewMode) setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    if (!viewMode) setIsDragging(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+    if (!viewMode && e.dataTransfer.files.length > 0) {
+      const file = e.dataTransfer.files[0];
+      handleFile(file);
+    }
+  };
+
   return (
-    <div style={{
-      display: 'inline-block',
-      position: viewMode ? 'static' : 'absolute'
-    }}>
-
-      {/* Preview Frame */}
-      {/* {image && (
-        <div style={{ textAlign: "center" }}>
-          <img
-            src={image}
-            alt="Preview"
-            style={{ width: "100px", height: "100px", cursor: "pointer", border: "1px solid #ccc" }}
-            onClick={() => setPreviewOpen(true)}
-          />
-        </div>
-      )} */}
-
-      <div style={{
-          textAlign: "center"
+    <div style={{ display: "contents", position: viewMode ? "static" : "absolute" }}>
+      <div
+        style={{
+          width: frameWidth,
+          height: frameHeight,
+          border: `2px dashed ${isDragging ? "#60a5fa" : isHovered ? "#3b82f6" : "#d1d5db"}`,
+          borderRadius: 8,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: isDragging ? "#e0f2fe" : "#f9fafb",
+          cursor: !viewMode ? "pointer" : "default",
+          position: "relative",
+          overflow: "hidden",
+          transition: "all 0.2s ease-in-out",
         }}
+        onClick={handleClickFrame}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
       >
-        <img
-          //id="imgUpload"
-          src={image === null ? '//:0' : image}
-          alt=""
-          style={{ width: frameWidth, height: frameHeight, cursor: image === null ? "auto" : "pointer", border: "1px solid #ccc", position: "sticky" }}
-          onClick={() => image === null ? () => setPreviewOpen(false) : setPreviewOpen(true)}
-        />
+        {image ? (
+          <>
+            <img
+              src={image}
+              alt="Preview"
+              onClick={handleClickImage}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "100%",
+                objectFit: "contain",
+                borderRadius: 6,
+                cursor: !viewMode ? "pointer" : "default",
+              }}
+            />
+            {!viewMode && (
+              <IconButton
+                size="small"
+                onClick={handleDelete}
+                sx={{
+                  position: "absolute",
+                  bottom: 6,
+                  right: 6,
+                  backgroundColor: "rgba(255,255,255,0.9)",
+                  "&:hover": {
+                    backgroundColor: "rgba(255,255,255,1)",
+                  },
+                }}
+              >
+                <Delete fontSize="small" />
+              </IconButton>
+            )}
+          </>
+        ) : (
+          <div style={{ textAlign: "center" }}>
+            <PhotoCamera fontSize="large" sx={{ color: "#9ca3af" }} />
+            <div style={{ fontWeight: 500, color: "#4b5563", marginTop: 6 }}>
+              Drag and drop image here
+            </div>
+            <div style={{ fontSize: 14, color: "#6b7280", marginBottom: 4 }}>or</div>
+            <div
+              style={{
+                fontSize: 14,
+                color: "#3b82f6",
+              }}
+            >
+              Browse image
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Upload Picture Dialog */}
-      <div style={{ marginBottom: "1em", textAlign: "center", display: viewMode ? 'none' : 'block' }}>
+      {!viewMode && (
         <input
           accept="image/*"
-          id={fieldId}
+          ref={fileInputRef}
           type="file"
           style={{ display: "none" }}
           onChange={handleFileChange}
         />
-        <label htmlFor={fieldId} style={{ cursor: "pointer" }}>
-          <IconButton color="primary" component="span">
-            <PhotoCamera />
-          </IconButton>
-          Upload Image
-        </label>
-      </div>
+      )}
 
-      {/* Full-Screen Preview Dialog */}
       <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)}>
         <DialogTitle>Image Preview</DialogTitle>
         <DialogContent>
-          {image && <img src={image} alt="Full Preview" style={{ width: "100%" }} />}
+          {image && <img src={image} alt="Full Preview" style={{ width: "100%" }} />} 
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setPreviewOpen(false)} color="secondary">Close</Button>
+          <Button onClick={() => setPreviewOpen(false)} color="secondary">
+            Close
+          </Button>
         </DialogActions>
       </Dialog>
     </div>

@@ -1,39 +1,36 @@
-/* Top Navigation Bar Styles */
 .top-nav {
-    background-color: var(--nav-bg-color, #1976d2);
-    color: var(--nav-text-color, white);
-    transition: background-color 0.3s ease-in-out;
+  background-color: #f8f9fa;
+  color: #2e3a59;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s ease-in-out;
+}
+
+.menu-button {
+  text-transform: none;
+  color: #2e3a59;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.menu-button:hover {
+  background-color: rgba(46, 58, 89, 0.05);
+}
+
+.user-icon {
+  font-size: 35px !important;
+  color: #2e3a59;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
   }
-  
-  /* Menu Button */
-  .menu-button {
-    text-transform: none;
-    color: var(--nav-text-color, white);
-    transition: background-color 0.2s ease-in-out;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  
-  .menu-button:hover {
-    background-color: var(--nav-hover-color, rgba(255, 255, 255, 0.2));
-  }
-  
-  /* User Icon */
-  .user-icon {
-    font-size: 35px !important;
-  }
-  
-  /* Dropdown Animation */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(-5px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  .animated-menu {
-    animation: fadeIn 0.2s ease-in-out;
-  }
-  
+}
+
+.animated-menu {
+  animation: fadeIn 0.2s ease-in-out;
+}

@@ -6,12 +6,14 @@ import RegisterPage from "./Authentication/Register.web";
 import BasePage from './Base.web';
 import ManageContactMainForm from "./Contact/ManageContactMainForm.web";
 import DashboardPage from './Dashboard/Dashboard.web';
-import ManagePurchasePage from "./Order/Purchase/ManagePurchasePage.web";
+import ManagePurchasePage from "./Purchases/PurchaseOrdersMainPage.web";
 import ManageSalePage from "./Order/Sale/ManageSalePage.web";
 import ManageProductMainForm from "./Product/ManageProductMainForm.web";
 import CompanyProfile from "./Settings/CompanyProfile.web";
 import ManageFloorMainForm from "./Warehouse/ManageFloorMainForm.web";
 import ManageWarehouseMainForm from "./Warehouse/ManageWarehouseMainForm.web";
+import ItemsMainPage from "./Inventory/Items/ItemsMainPage.web";
+import ItemsBasePage from "./Inventory/Items/ItemsBasePage.web";
 
 function AppRouter() {
   return (
@@ -20,6 +22,7 @@ function AppRouter() {
       <Route path="/" element={<BasePage />}>
           <Route index element={<DashboardPage />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="inventory/items" element={<ItemsBasePage />} />
           <Route path="product/manage" element={<ManageProductMainForm />} />
           <Route path="order/purchase/manage" element={<ManagePurchasePage />} />
           <Route path="order/sale/manage" element={<ManageSalePage />} />
