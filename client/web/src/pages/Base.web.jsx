@@ -77,13 +77,13 @@ function Base() {
     //     { label: 'Manage Product', icon: <Bento />, path: '/product/manage' },
     //   ],
     // },
-    // {
-    //   label: 'Purchases',
-    //   icon: <ShoppingBagOutlined />,
-    //   submenu: [
-    //     { label: 'Purchase Orders', icon: <StickyNote2 />, path: '/order/purchase/manage' },
-    //   ],
-    // },
+    {
+      label: 'Purchases',
+      icon: <ShoppingBagOutlined />,
+      submenu: [
+        { label: 'Purchase Orders', icon: <StickyNote2 />, path: '/order/purchase/manage' },
+      ],
+    },
     // {
     //   label: 'Sales',
     //   icon: <ShoppingCartOutlined />,

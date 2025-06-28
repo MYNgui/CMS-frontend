@@ -82,7 +82,7 @@ function ItemsMainPage({ goTo }) {
   return (
     <Box p={2}>
       <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h6">All Items</Typography>
+        <Typography variant="h6" fontWeight="bold">All Items</Typography>
         <Button 
           variant="contained" 
           startIcon={<AddIcon />}

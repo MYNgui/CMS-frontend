@@ -12,8 +12,8 @@ import ManageProductMainForm from "./Product/ManageProductMainForm.web";
 import CompanyProfile from "./Settings/CompanyProfile.web";
 import ManageFloorMainForm from "./Warehouse/ManageFloorMainForm.web";
 import ManageWarehouseMainForm from "./Warehouse/ManageWarehouseMainForm.web";
-import ItemsMainPage from "./Inventory/Items/ItemsMainPage.web";
 import ItemsBasePage from "./Inventory/Items/ItemsBasePage.web";
+import PurchaseOrdersBasePage from "./Purchases/PurchaseOrdersBasePage.web";
 
 function AppRouter() {
   return (
@@ -24,7 +24,7 @@ function AppRouter() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="inventory/items" element={<ItemsBasePage />} />
           <Route path="product/manage" element={<ManageProductMainForm />} />
-          <Route path="order/purchase/manage" element={<ManagePurchasePage />} />
+          <Route path="order/purchase/manage" element={<PurchaseOrdersBasePage />} />
           <Route path="order/sale/manage" element={<ManageSalePage />} />
           <Route path="warehouse/manage" element={<ManageWarehouseMainForm />} />
           <Route path="warehouse/floor/manage" element={<ManageFloorMainForm />} />
