@@ -133,6 +133,7 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
             );
           }}
           onItemClick={handleItemClick}
+          getItemCode={(item) => item.itemCode}
           getItemLabel={(item) => item.itemName}
           getItemIcon={(item) =>
             item.itemName?.toLowerCase().includes('composite') ? <YourCompositeIcon fontSize="small" /> : null
@@ -240,17 +241,14 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
                     </Box>
 
                     <Box minHeight="300px" borderRadius={2} display="flex" p={2} sx={{ maxWidth: 300, width: '100%' }}>
-                      {selectedItem.itemImage ? (
-                        <UploadPreviewImage
-                          frameWidth="250px"
-                          frameHeight="250px"
-                          recordId={'preview-' + selectedItem.id}
-                          viewMode
-                          imagePath={selectedItem.itemImage}
-                        />
-                      ) : (
-                        <Typography variant="body2" color="text.secondary">No image(s) available</Typography>
-                      )}
+                      <UploadPreviewImage
+                        key={selectedItem.itemImage || 'no-image-' + selectedItem.id} 
+                        frameWidth="250px"
+                        frameHeight="250px"
+                        recordId={'preview-' + selectedItem.id}
+                        viewMode
+                        imagePath={selectedItem.itemImage}
+                      />
                     </Box>
 
                     <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, minWidth: 300 }}>

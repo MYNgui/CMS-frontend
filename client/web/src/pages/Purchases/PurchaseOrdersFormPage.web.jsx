@@ -13,6 +13,7 @@ import * as yup from 'yup';
 import axios from 'axios';
 import PreviewSupplier from '../Common/PreviewSupplier.web';
 import { Autocomplete } from '@mui/material';
+import UploadPreviewImage from '../Common/UploadPreviewImage.web';
 
 const purchaseDetailValidationSchema = yup.object({
   contactCode: yup.string().required('Supplier Name is required'),
@@ -75,6 +76,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
   };
 
   const initialDetailValues = {
+    itemImage: null,
     itemCode: '',
     itemName: '',
     remainingStockQty: 0,
@@ -119,6 +121,19 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
     fetchItemList();
   }, []);
 
+  useEffect(() => {
+    if(order && order.supplierContactDetails) {
+      let selSupplier = order.supplierContactDetails;
+      setSelectedSupplier({
+        supplierCode: selSupplier.contactCode,
+        supplierName: selSupplier.displayName,
+        supplierAddress1: selSupplier.address1,
+        supplierAddress2: selSupplier.address2,
+        supplierAddress3: selSupplier.address3,
+      });
+    }
+  }, [order]);
+
   const fetchSupplierList = async () => {
     try {
       const response = await api.get(`/contacts/getContactsByType/SUP`);
@@ -158,10 +173,10 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
       console.log(values);
 
       // Create new purchase order
-      const res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/createPurchaseOrder`, values);
+      //const res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/createPurchaseOrder`, values);
 
-      resetForm();
-      onSuccess(action, res.data);
+      //resetForm();
+      //onSuccess(action, res.data);
     } catch (error) {
       console.error('Error saving order:', error);
       alert('Failed to save order.');
@@ -276,7 +291,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
               />
 
               <div style={{ marginLeft: '20px' }}>
-                <PreviewSupplier supplier={selectedSupplier} />
+                <PreviewSupplier supplier={selectedSupplier} /> 
               </div>
             </Box>
 
@@ -511,15 +526,34 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                           }))}
                             columns={[
                               {
-                                field: 'rowNumber',
-                                headerName: '#',
-                                width: 60,
+                                field: 'itemImage',
+                                headerName: '',
+                                width: 0,
+                                sortable: false,
+                                filterable: false,
+                                hideable: false,
+                                disableColumnMenu: true,
+                                editable: false,
+                              },
+                              {
+                                field: 'displayImage',
+                                headerName: '',
+                                width: 110,
                                 sortable: false,
                                 filterable: false,
                                 disableColumnMenu: true,
-                                renderCell: (params) => {
-                                  return params.api.getRowIndexRelativeToVisibleRows(params.row.id) + 1;
-                                },
+                                renderCell: (params) => (
+                                  <Box display="flex" justifyContent="center">
+                                    <UploadPreviewImage
+                                      key={`${params.row.id}-${params.row.itemImage || 'no-image'}`}
+                                      frameWidth="50px"
+                                      frameHeight="50px"
+                                      recordId={`preview-${params.row.id}`}
+                                      viewMode
+                                      imagePath={params.row.itemImage}
+                                    />
+                                  </Box>
+                                )
                               },
                               {
                                 field: 'itemCode',
@@ -542,34 +576,40 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                                   const { id, field, value, api } = params;
                               
                                   const handleChange = (event, newValue) => {
-                                    if (typeof newValue === 'string') {
+                                    if(newValue) {
                                       const foundItem = itemList.find(item =>
-                                        item.itemName.toLowerCase() === newValue.toLowerCase()
+                                        item.itemName.toLowerCase() === newValue.itemName.toLowerCase()
                                       );
-                              
                                       if (foundItem) {
                                         api.setEditCellValue({ id, field, value: foundItem.itemCode });
                                         api.setEditCellValue({ id, field: 'itemName', value: foundItem.itemName });
-                                      } else {
-                                        api.setEditCellValue({ id, field, value: 'OTU' });
-                                        api.setEditCellValue({ id, field: 'itemName', value: newValue });
+                                        api.setEditCellValue({ id, field: 'itemImage', value: foundItem.itemImage });
                                       }
-                                    } else if (newValue && newValue.itemCode) {
-                                      api.setEditCellValue({ id, field, value: newValue.itemCode });
-                                      api.setEditCellValue({ id, field: 'itemName', value: newValue.itemName });
                                     }
+                                    
                                   };
                               
                                   const handleInputChange = (event, newInputValue) => {
-                                    if (newInputValue !== value) {
+                                    const foundItem = itemList.find(item =>
+                                      item.itemName.toLowerCase() === newInputValue.toLowerCase()
+                                    );
+
+                                    if(foundItem) {
+                                      api.setEditCellValue({ id, field, value: foundItem.itemCode });
+                                      api.setEditCellValue({ id, field: 'itemName', value: foundItem.itemName });
+                                      api.setEditCellValue({ id, field: 'itemImage', value: foundItem.itemImage });
+                                    }
+                                    else {
                                       api.setEditCellValue({ id, field, value: newInputValue });
+                                      api.setEditCellValue({ id, field: 'itemName', value: newInputValue });
+                                      api.setEditCellValue({ id, field: 'itemImage', value: null });
                                     }
                                   };
                               
                                   const selectedItem =
                                     itemList.find(item => item.itemCode === value) ||
-                                    (value === 'OTU'
-                                      ? { itemCode: 'OTU', itemName: params.row.itemName }
+                                    (value === 'TEMP'
+                                      ? { itemCode: 'TEMP', itemName: params.row.itemName }
                                       : typeof value === 'string'
                                       ? { itemCode: value, itemName: value }
                                       : null);
@@ -725,6 +765,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                             ]}
                             columnVisibilityModel={{
                               remainingStockQty : false,
+                              itemImage: false,
                               itemName: false,
                               actions: true,
                             }}
@@ -738,6 +779,10 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
 
                               updatedItems[newRow.id] = {
                                 ...newRow,
+                                itemImage: itemList.find(item => item.itemCode === newRow.itemCode) !== undefined?
+                                  itemList.find(item => item.itemCode === newRow.itemCode).itemImage
+                                  :
+                                  null,
                                 itemName: itemName,
                                 remainingStockQty: parseInt(Number(newRow.remainingStockQty)),
                                 quantity: parseInt(Number(newRow.quantity)),

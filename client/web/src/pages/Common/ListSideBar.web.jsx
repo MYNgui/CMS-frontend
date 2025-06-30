@@ -21,9 +21,14 @@ function ListSideBar({
   onNew,
   getItemLabel = (item) => item.name || '',
   getItemIcon,
+  getItemCode, // Required prop
   totalCount,
   loading = false,
 }) {
+  if (typeof getItemCode !== 'function') {
+    throw new Error('ListSideBar: getItemCode is required and must be a function');
+  }
+
   return (
     <Box
       display="flex"
@@ -56,7 +61,7 @@ function ListSideBar({
         )}
       </Box>
 
-      {/* List content */}
+      {/* List Content */}
       <Box flex={1} overflow="auto">
         {loading ? (
           <Box
@@ -71,8 +76,9 @@ function ListSideBar({
         ) : (
           <List dense disablePadding>
             {items.map((item) => {
-              const code = item.itemCode;
+              const code = getItemCode(item);
               const isSelected = selectedCodes?.includes(code);
+              const isActive = selectedItem && getItemCode(selectedItem) === code;
 
               return (
                 <ListItem
@@ -84,7 +90,7 @@ function ListSideBar({
                     py: 0.8,
                     borderBottom: '1px solid #e0e0e0',
                     cursor: 'pointer',
-                    backgroundColor: isSelected || selectedItem?.itemCode === code ? '#e3f2fd' : 'transparent',
+                    backgroundColor: isSelected || isActive ? '#e3f2fd' : 'transparent',
                     '&:hover': {
                       backgroundColor: isSelected ? '#d0e7fc' : '#f7f7fe',
                     },
@@ -110,7 +116,6 @@ function ListSideBar({
                         {getItemLabel(item)}
                       </Typography>
                     }
-                    
                     sx={{ cursor: 'pointer' }}
                   />
                 </ListItem>

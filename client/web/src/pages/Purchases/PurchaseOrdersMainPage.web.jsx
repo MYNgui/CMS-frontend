@@ -38,7 +38,7 @@ function PurchaseOrdersMainPage({ goTo }) {
   const columns = [
     { field: 'orderCode', headerName: 'PO Number', flex: 1 },
     { field: 'orderDate', headerName: 'Date', flex: 1, valueFormatter: (value) => new Date(value).toLocaleDateString('en-CA'), },
-    { field: 'displayName', headerName: 'Supplier Name', flex: 1 },
+    { field: 'displayName', headerName: 'Supplier Name', flex: 1, renderCell: (params) => params.row.supplierContactDetails.displayName, },
     { field: 'status', headerName: 'Status', width: 200, renderCell: (params) => <StatusChip status={params.value} /> },
     { field: 'totalAmount', headerName: 'Total Amount', flex: 1, type: 'number' },
   ];

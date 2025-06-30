@@ -62,7 +62,7 @@ function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
     try {
       let imagePath = null;
 
-      if(values.itemImage !== '') {
+      if(values.itemImage !== null) {
         imagePath = await uploadFileInChunks(values.itemImage);
         //console.log(imagePath);
       }
@@ -266,7 +266,7 @@ function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
                   onImgUpload={(imgData) => {
                     //const imagePath = `/uploads/${imgData.name}`;
                     values.itemImage = imgData;
-                    console.log(values);
+                    //console.log(values);
                   }}
                 />
 

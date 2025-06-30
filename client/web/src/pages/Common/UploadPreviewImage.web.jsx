@@ -6,8 +6,10 @@ import {
   DialogActions,
   Button,
   IconButton,
+  Box,
+  Typography,
 } from "@mui/material";
-import { PhotoCamera, Delete } from "@mui/icons-material";
+import { PhotoCamera, Delete, BrokenImageOutlined } from "@mui/icons-material";
 
 const UploadPreviewImage = ({
   frameWidth,
@@ -151,7 +153,7 @@ const UploadPreviewImage = ({
               </IconButton>
             )}
           </>
-        ) : (
+        ) : !viewMode ? (
           <div style={{ textAlign: "center" }}>
             <PhotoCamera fontSize="large" sx={{ color: "#9ca3af" }} />
             <div style={{ fontWeight: 500, color: "#4b5563", marginTop: 6 }}>
@@ -167,6 +169,13 @@ const UploadPreviewImage = ({
               Browse image
             </div>
           </div>
+        ) : (
+          <Box display="flex" justifyContent="center" alignItems="center" flexDirection="column" height="100%">
+            <BrokenImageOutlined fontSize="large" color="disabled" />
+            <Typography color="text.secondary" fontSize="8pt" mt={1}>
+              No Image Available
+            </Typography>
+          </Box>
         )}
       </div>
 
