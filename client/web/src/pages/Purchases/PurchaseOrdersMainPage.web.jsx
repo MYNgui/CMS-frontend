@@ -4,15 +4,47 @@ import {
   Typography,
   Button,
   CircularProgress,
+  TextField,
+  Stack,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
+import ClearIcon from '@mui/icons-material/Clear';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
 import axios from 'axios';
 import StatusChip from '../Common/StatusChip.web';
 
+const STATUS_OPTIONS = [
+  { value: '', label: 'All' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'SUBMITTED', label: 'Submitted' },
+  { value: 'REVISED', label: 'Revised' },
+  { value: 'QUOTATION_RECEIVED', label: 'Quotation Received' },
+  { value: 'PENDING_QUOTATION', label: 'Pending Quotation' },
+  { value: 'APPROVED', label: 'Approved' },
+  { value: 'INVOICED', label: 'Invoiced' },
+  { value: 'PAID', label: 'Paid' },
+  { value: 'PARTIALLY_RECEIVED', label: 'Partially Received' },
+  { value: 'FULLY_RECEIVED', label: 'Fully Received' },
+  { value: 'CLOSED', label: 'Closed' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
+const STATUS_LABELS = Object.fromEntries(STATUS_OPTIONS.map(({ value, label }) => [value, label]));
+
 function PurchaseOrdersMainPage({ goTo }) {
   const [purchaseOrders, setPurchaseOrders] = useState([]);
+  const [filteredOrders, setFilteredOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filters, setFilters] = useState({
+    orderCode: '',
+    displayName: '',
+    status: '',
+  });
 
   useEffect(() => {
     fetchPurchaseOrders();
@@ -22,11 +54,34 @@ function PurchaseOrdersMainPage({ goTo }) {
     try {
       const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/getAllOrders/PUR`);
       setPurchaseOrders(response.data);
+      setFilteredOrders(response.data);
     } catch (error) {
       console.error('Failed to fetch purchase orders:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSearch = () => {
+    const { orderCode, displayName, status } = filters;
+    const filtered = purchaseOrders.filter((po) => {
+      const codeMatch = po.orderCode.toLowerCase().includes(orderCode.toLowerCase());
+      const supplierMatch = po.supplierContactDetails?.displayName?.toLowerCase().includes(displayName.toLowerCase());
+      const statusMatch = status ? po.status === status : true;
+      return codeMatch && supplierMatch && statusMatch;
+    });
+    setFilteredOrders(filtered);
+  };
+
+  const handleClear = () => {
+    const cleared = { orderCode: '', displayName: '', status: '' };
+    setFilters(cleared);
+    setFilteredOrders(purchaseOrders);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleRowClick = (params, event) => {
@@ -37,10 +92,32 @@ function PurchaseOrdersMainPage({ goTo }) {
 
   const columns = [
     { field: 'orderCode', headerName: 'PO Number', flex: 1 },
-    { field: 'orderDate', headerName: 'Date', flex: 1, valueFormatter: (value) => new Date(value).toLocaleDateString('en-CA'), },
-    { field: 'displayName', headerName: 'Supplier Name', flex: 1, renderCell: (params) => params.row.supplierContactDetails.displayName, },
-    { field: 'status', headerName: 'Status', width: 200, renderCell: (params) => <StatusChip status={params.value} /> },
-    { field: 'totalAmount', headerName: 'Total Amount', flex: 1, type: 'number' },
+    {
+      field: 'orderDate',
+      headerName: 'Date',
+      flex: 1,
+      valueFormatter: (value) => new Date(value).toLocaleDateString('en-CA'),
+    },
+    {
+      field: 'displayName',
+      headerName: 'Supplier Name',
+      flex: 1,
+      renderCell: (params) => params.row.supplierContactDetails?.displayName ?? '-',
+    },
+    {
+      field: 'status',
+      headerName: 'Status',
+      width: 180,
+      renderCell: (params) => (
+        <StatusChip status={params.value} label={STATUS_LABELS[params.value] || params.value} />
+      ),
+    },
+    {
+      field: 'totalAmount',
+      headerName: 'Total Amount',
+      flex: 1,
+      type: 'number',
+    },
   ];
 
   return (
@@ -54,27 +131,72 @@ function PurchaseOrdersMainPage({ goTo }) {
         alignItems="center"
         sx={{ position: 'sticky', top: 0, bgcolor: 'background.paper', zIndex: 1 }}
       >
-        <Typography variant="h5" fontWeight="bold">
-          Purchase Orders
-        </Typography>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => goTo('form', null, 'main')}
-        >
+        <Typography variant="h5" fontWeight="bold">Purchase Orders</Typography>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={() => goTo('form', null, 'main')}>
           New
         </Button>
       </Box>
 
-      {/* Content */}
-      <Box flex={1} overflow="auto" px={3} py={2}>
+      {/* Filters */}
+      <Box px={3} pt={1}>
+        <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center" mb={2}>
+          <TextField
+            variant="outlined"
+            size="small"
+            label="PO Number"
+            name="orderCode"
+            value={filters.orderCode}
+            onChange={handleInputChange}
+          />
+          <TextField
+            variant="outlined"
+            size="small"
+            label="Supplier Name"
+            name="displayName"
+            value={filters.displayName}
+            onChange={handleInputChange}
+          />
+          <FormControl size="small" sx={{ minWidth: 160 }}>
+            <InputLabel shrink>Status</InputLabel>
+            <Select
+              name="status"
+              value={filters.status}
+              label="Status"
+              onChange={handleInputChange}
+              displayEmpty
+              renderValue={(selected) => {
+                if (!selected) return 'All';
+                const match = STATUS_OPTIONS.find((opt) => opt.value === selected);
+                return match ? match.label : selected;
+              }}
+            >
+              {STATUS_OPTIONS.map(({ value, label }) => (
+                <MenuItem key={value} value={value}>
+                  {label}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+
+          <Button variant="outlined" startIcon={<SearchIcon />} onClick={handleSearch}>
+            Search
+          </Button>
+          <Button variant="text" startIcon={<ClearIcon />} onClick={handleClear}>
+            Clear
+          </Button>
+        </Stack>
+      </Box>
+
+      {/* Data Table */}
+      <Box flex={1} overflow="auto" px={3} pb={2}>
         {loading ? (
           <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
             <CircularProgress />
           </Box>
         ) : (
           <DataGrid
-            rows={purchaseOrders}
+            rows={filteredOrders}
             columns={columns}
             getRowId={(row) => row.id}
             autoHeight

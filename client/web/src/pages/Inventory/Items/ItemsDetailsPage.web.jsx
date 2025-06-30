@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
-  Box, Typography, Button, IconButton, Tabs, Tab, useTheme
+  Box, Typography, Button, IconButton, Tabs, Tab, useTheme, Card, CardContent
 } from '@mui/material';
 import { Close, Edit } from '@mui/icons-material';
 import axios from 'axios';
@@ -54,8 +54,7 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
     try {
       const res = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/getAllItems`);
       setItems(res.data);
-
-      if (callback) callback(res.data); // pass updated list to callback
+      if (callback) callback(res.data);
     } catch (err) {
       console.error('Failed to fetch items', err);
     } finally {
@@ -80,14 +79,14 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
     setSelectedItem(item);
     setSelectedItemFromMain(item);
     setTab('overview');
-    setShowAdjustForm(false); // reset when item switches
+    setShowAdjustForm(false);
   };
 
   const renderDetailRow = (label, value) => (
-    <>
-      <Typography color="text.secondary">{label}</Typography>
-      <Typography>{value ?? '-'}</Typography>
-    </>
+    <Box>
+      <Typography color="text.secondary" fontSize={13}>{label}</Typography>
+      <Typography fontSize={14} fontWeight={500} whiteSpace="pre-wrap">{value ?? '-'}</Typography>
+    </Box>
   );
 
   const renderStockBox = (title, value) => (
@@ -101,23 +100,18 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
   );
 
   const adjustmentColumns = [
-    { field: 'adjustedAt', headerName: 'Date', flex: 1, valueFormatter: (value ) => new Date(value).toLocaleDateString('en-CA') },
+    { field: 'adjustedAt', headerName: 'Date', flex: 1, valueFormatter: (value) => new Date(value).toLocaleDateString('en-CA') },
     { field: 'adjustmentType', headerName: 'Type', flex: 1 },
     { field: 'adjustedQuantity', headerName: 'Qty', flex: 1 },
     { field: 'reason', headerName: 'Reason', flex: 2 },
-    { field: 'description', headerName: 'Desccription', flex: 2 },
+    { field: 'description', headerName: 'Description', flex: 2 },
     { field: 'adjustedBy', headerName: 'By', flex: 1 },
   ];
 
-  const formattedAdjustments = useMemo(() => adjustments.map((adj, index) => ({
-    id: index,
-    ...adj
-  })), [adjustments]);
+  const formattedAdjustments = useMemo(() => adjustments.map((adj, index) => ({ id: index, ...adj })), [adjustments]);
 
   return (
     <Box display="flex" height="100%">
-
-      {/* Sidebar */}
       <Box width={300} height="100%">
         <ListSideBar
           title="Items"
@@ -143,7 +137,6 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
         />
       </Box>
 
-      {/* Main Content */}
       <Box flexGrow={1} overflow="auto" ref={scrollContainerRef} position="relative">
         {!selectedItem ? (
           <Box display="flex" justifyContent="center" alignItems="center" height="100%">
@@ -159,90 +152,68 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
               fetchAdjustments(selectedItem.itemCode);
               fetchItems((updatedList) => {
                 const latest = updatedList.find(item => item.itemCode === selectedItem.itemCode);
-                if (latest) setSelectedItem({ ...latest }); // force re-render
+                if (latest) setSelectedItem({ ...latest });
               });
             }}
             onClose={() => setShowAdjustForm(false)}
           />
         ) : (
           <>
-            {/* Sticky Header */}
             <Box
               ref={headerRef}
               position="sticky"
               top={0}
               zIndex={3}
-              sx={{
-                backgroundColor: 'background.paper',
-                transition: 'box-shadow 0.3s ease-in-out',
-                boxShadow: scrolled ? theme.shadows[3] : 'none'
-              }}
+              sx={{ backgroundColor: 'background.paper', transition: 'box-shadow 0.3s ease-in-out', boxShadow: scrolled ? theme.shadows[3] : 'none' }}
             >
               <Box display="flex" justifyContent="space-between" alignItems="center" p={2}>
                 <Typography variant="h5">{selectedItem.itemName}</Typography>
                 <Box display="flex" alignItems="center" gap={1}>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={() => goTo('form', selectedItem, 'detail')}
-                    startIcon={<Edit />}
-                  >
-                    Edit
-                  </Button>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={() => setShowAdjustForm(true)}
-                  >
-                    Adjust Stock
-                  </Button>
-                  <IconButton onClick={() => goTo('main', null)} size="small">
-                    <Close />
-                  </IconButton>
+                  <Button variant="outlined" size="small" onClick={() => goTo('form', selectedItem, 'detail')} startIcon={<Edit />}>Edit</Button>
+                  <Button variant="contained" size="small" onClick={() => setShowAdjustForm(true)}>Adjust Stock</Button>
+                  <IconButton onClick={() => goTo('main', null)} size="small"><Close /></IconButton>
                 </Box>
               </Box>
-              <Tabs
-                value={tab}
-                onChange={(e, v) => setTab(v)}
-                sx={{ pl: 2, borderBottom: '1px solid #ccc' }}
-              >
+              <Tabs value={tab} onChange={(e, v) => setTab(v)} sx={{ pl: 2, borderBottom: '1px solid #ccc' }}>
                 <Tab value="overview" label="Overview" />
                 <Tab value="transactions" label="Transactions" />
                 <Tab value="history" label="History" />
               </Tabs>
             </Box>
 
-            {/* Tab Content */}
             <Box p={3}>
               {tab === 'overview' && (
                 <>
                   <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} gap={4}>
-                    <Box flex={1}>
-                      <Box display="grid" gridTemplateColumns="150px 1fr" rowGap={1.5}>
-                        {renderDetailRow('Description', selectedItem.description)}
-                        {renderDetailRow('SKU', selectedItem.sku)}
-                        {renderDetailRow('Unit', selectedItem.unit)}
-                        {renderDetailRow('Sales Tax', '-')}
-                      </Box>
+                    <Box flex={1} display="flex" flexDirection="column" gap={3}>
+                      <Card variant="outlined">
+                        <CardContent>
+                          <Typography fontWeight={600} gutterBottom>Basic Information</Typography>
+                          <Box display="flex" flexDirection="column" gap={2}>
+                            {renderDetailRow('Description', selectedItem.description)}
+                            <Box display="flex" gap={4}>
+                              {renderDetailRow('SKU', selectedItem.sku)}
+                              {renderDetailRow('Unit', selectedItem.unit)}
+                              {renderDetailRow('Sales Tax', '-')}
+                            </Box>
+                          </Box>
+                        </CardContent>
+                      </Card>
 
-                      <Box mt={6}>
-                        <Typography variant="h6" gutterBottom>Sales Information</Typography>
-                        <Box display="grid" gridTemplateColumns="150px 1fr" rowGap={1.5}>
-                          {renderDetailRow('Selling Price', `RM ${selectedItem.sellingPrice}`)}
-                        </Box>
-                      </Box>
-
-                      <Box mt={6}>
-                        <Typography variant="h6" gutterBottom>Purchase Information</Typography>
-                        <Box display="grid" gridTemplateColumns="150px 1fr" rowGap={1.5}>
-                          {renderDetailRow('Cost Price', `RM ${selectedItem.costPrice}`)}
-                        </Box>
-                      </Box>
+                      <Card variant="outlined">
+                        <CardContent>
+                          <Typography fontWeight={600} gutterBottom>Business Information</Typography>
+                          <Box display="grid" gridTemplateColumns="150px 1fr" rowGap={1.5}>
+                            {renderDetailRow('Selling Price', `RM ${selectedItem.sellingPrice}`)}
+                            {renderDetailRow('Cost Price', `RM ${selectedItem.costPrice}`)}
+                          </Box>
+                        </CardContent>
+                      </Card>
                     </Box>
 
                     <Box minHeight="300px" borderRadius={2} display="flex" p={2} sx={{ maxWidth: 300, width: '100%' }}>
                       <UploadPreviewImage
-                        key={selectedItem.itemImage || 'no-image-' + selectedItem.id} 
+                        key={selectedItem.itemImage || 'no-image-' + selectedItem.id}
                         frameWidth="250px"
                         frameHeight="250px"
                         recordId={'preview-' + selectedItem.id}
@@ -252,9 +223,7 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
                     </Box>
 
                     <Box sx={{ border: '1px solid #ccc', borderRadius: 2, p: 2, minWidth: 300 }}>
-                      <Typography variant="subtitle2" fontWeight="bold" mb={1}>
-                        Opening Stock: {selectedItem?.openingStock ?? '-'}
-                      </Typography>
+                      <Typography variant="subtitle2" fontWeight="bold" mb={1}>Opening Stock: {selectedItem?.openingStock ?? '-'}</Typography>
                       <Typography fontWeight="bold" mt={2}>Accounting Stock</Typography>
                       <Typography>Stock on Hand: {(selectedItem?.availableStock ?? 0) + (selectedItem?.reservedStock ?? 0)}</Typography>
                       <Typography>Reserved Stock: {selectedItem?.reservedStock ?? '-'}</Typography>
@@ -281,13 +250,7 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
                         pageSize={5}
                         rowsPerPageOptions={[5, 10, 25, 100]}
                         disableSelectionOnClick
-                        sx={{
-                          '& .MuiDataGrid-columnHeaders': {
-                            backgroundColor: '#fafafa',
-                            fontWeight: 'bold'
-                          },
-                          border: 'none',
-                        }}
+                        sx={{ '& .MuiDataGrid-columnHeaders': { backgroundColor: '#fafafa', fontWeight: 'bold' }, border: 'none' }}
                         localeText={{ noRowsLabel: 'No record found.' }}
                       />
                     </Box>
