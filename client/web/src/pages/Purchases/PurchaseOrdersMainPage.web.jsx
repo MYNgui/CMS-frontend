@@ -84,14 +84,32 @@ function PurchaseOrdersMainPage({ goTo }) {
     setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleRowClick = (params, event) => {
-    const isCheckbox = event.target.closest('input[type="checkbox"]');
-    if (isCheckbox) return;
-    goTo('detail', params.row);
-  };
-
   const columns = [
-    { field: 'orderCode', headerName: 'PO Number', flex: 1 },
+    {
+      field: 'orderCode',
+      headerName: 'PO Number',
+      flex: 1,
+      renderCell: (params) => (
+        <Box
+          display="flex"
+          alignItems="center"
+          width="100%"
+          height="100%"
+        >
+          <Typography
+            variant="body2"
+            color="primary"
+            sx={{ cursor: 'pointer' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              goTo('detail', params.row);
+            }}
+          >
+            {params.value}
+          </Typography>
+        </Box>
+      ),
+    },
     {
       field: 'orderDate',
       headerName: 'Date',
@@ -178,7 +196,6 @@ function PurchaseOrdersMainPage({ goTo }) {
             </Select>
           </FormControl>
 
-
           <Button variant="outlined" startIcon={<SearchIcon />} onClick={handleSearch}>
             Search
           </Button>
@@ -188,28 +205,34 @@ function PurchaseOrdersMainPage({ goTo }) {
         </Stack>
       </Box>
 
-      {/* Data Table */}
+      {/* Table */}
       <Box flex={1} overflow="auto" px={3} pb={2}>
         {loading ? (
           <Box display="flex" justifyContent="center" alignItems="center" height="60vh">
             <CircularProgress />
           </Box>
         ) : (
-          <DataGrid
-            rows={filteredOrders}
-            columns={columns}
-            getRowId={(row) => row.id}
-            autoHeight
-            checkboxSelection
-            pageSize={25}
-            rowsPerPageOptions={[25, 50, 100]}
-            onRowClick={handleRowClick}
-            components={{ Toolbar: GridToolbar }}
-            sx={{
-              '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': { outline: 'none' },
-              '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': { outline: 'none' },
-            }}
-          />
+          <>
+            <DataGrid
+              rows={filteredOrders}
+              columns={columns}
+              getRowId={(row) => row.id}
+              autoHeight
+              checkboxSelection
+              pageSize={25}
+              rowsPerPageOptions={[25, 50, 100]}
+              components={{ Toolbar: GridToolbar }}
+              sx={{
+                '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': { outline: 'none' },
+                '& .MuiDataGrid-columnHeader:focus, & .MuiDataGrid-columnHeader:focus-within': { outline: 'none' },
+              }}
+            />
+            <Box mt={2} px={1}>
+              <Typography variant="body2" color="text.secondary" fontStyle="italic">
+                Tip: Click on a PO Number to view details.
+              </Typography>
+            </Box>
+          </>
         )}
       </Box>
     </Box>

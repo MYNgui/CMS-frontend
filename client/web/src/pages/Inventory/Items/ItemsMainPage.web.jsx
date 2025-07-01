@@ -88,7 +88,15 @@ function ItemsMainPage({ goTo }) {
               imagePath={params.row.itemImage}
             />
           </div>
-          <Typography variant="body2" sx={{ color: '#1976d2', cursor: 'pointer' }}>
+          <Typography
+            variant="body2"
+            color="primary"
+            sx={{ cursor: 'pointer', }}
+            onClick={(e) => {
+              e.stopPropagation();
+              goTo('detail', params.row);
+            }}
+          >
             {params.value}
           </Typography>
         </Box>
@@ -105,6 +113,7 @@ function ItemsMainPage({ goTo }) {
       headerAlign: 'left',
     },
   ];
+  
 
   return (
     <Box p={2}>
@@ -168,7 +177,6 @@ function ItemsMainPage({ goTo }) {
           pageSize={25}
           rowsPerPageOptions={[25, 50, 100]}
           components={{ Toolbar: GridToolbar }}
-          onRowClick={handleRowClick}
           sx={{
             '& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within': {
               outline: 'none',
@@ -179,6 +187,13 @@ function ItemsMainPage({ goTo }) {
           }}
         />
       )}
+
+      <Box mt={2} px={1}>
+        <Typography variant="body2" color="text.secondary" fontStyle="italic">
+          Tip: Click an item name to view its details.
+        </Typography>
+      </Box>
+
     </Box>
   );
 }
