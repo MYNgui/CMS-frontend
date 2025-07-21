@@ -34,11 +34,10 @@ const STATUS_OPTIONS = [
   { value: 'CANCELLED', label: 'Cancelled' },
 ];
 
-const STATUS_LABELS = Object.fromEntries(STATUS_OPTIONS.map(({ value, label }) => [value, label]));
-
 function PurchaseOrdersMainPage({ goTo }) {
   const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
+  const [statuses, setStatuses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     orderCode: '',
@@ -48,6 +47,7 @@ function PurchaseOrdersMainPage({ goTo }) {
 
   useEffect(() => {
     fetchPurchaseOrders();
+    fetchStatuses();
   }, []);
 
   const fetchPurchaseOrders = async () => {
@@ -59,6 +59,15 @@ function PurchaseOrdersMainPage({ goTo }) {
       console.error('Failed to fetch purchase orders:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchStatuses = async () => {
+    try {
+      const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/status/purchase_order`);
+      setStatuses(response.data);
+    } catch (error) {
+      console.error('Failed to fetch statuses', error);
     }
   };
 
@@ -127,7 +136,7 @@ function PurchaseOrdersMainPage({ goTo }) {
       headerName: 'Status',
       width: 180,
       renderCell: (params) => (
-        <StatusChip status={params.value} label={STATUS_LABELS[params.value] || params.value} />
+        <StatusChip status={statuses.find(status => status.statusCode === params.value)} />
       ),
     },
     {
@@ -184,13 +193,15 @@ function PurchaseOrdersMainPage({ goTo }) {
               displayEmpty
               renderValue={(selected) => {
                 if (!selected) return 'All';
-                const match = STATUS_OPTIONS.find((opt) => opt.value === selected);
-                return match ? match.label : selected;
+                console.log(statuses);
+                const match = statuses.find((s) => s.statusCode === selected);
+                return match ? match.statusLabel : selected;
               }}
             >
-              {STATUS_OPTIONS.map(({ value, label }) => (
-                <MenuItem key={value} value={value}>
-                  {label}
+              <MenuItem key="" value="">All</MenuItem>
+              {statuses.map((status) => (
+                <MenuItem key={status.statusCode} value={status.statusCode}>
+                  {status.statusLabel}
                 </MenuItem>
               ))}
             </Select>

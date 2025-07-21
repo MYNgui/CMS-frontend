@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { Box, Typography, IconButton, Fade } from '@mui/material';
 import { Close, CheckCircle, Error, Warning, Info } from '@mui/icons-material';
 
@@ -14,12 +14,21 @@ const typeStyles = {
 export function NotifyBarProvider({ children }) {
   const [notifies, setNotifies] = useState([]);
 
-  const addNotify = useCallback(({ message, type = 'success', duration = 2 }) => {
+  const addNotify = useCallback(({ message, type = 'success', duration = 2, onClose, countdownLabel }) => {
     const id = Date.now() + Math.random();
-    setNotifies((prev) => [
-      ...prev,
-      { id, message, type, duration, countdown: duration, visible: true },
-    ]);
+
+    const notify = {
+      id,
+      message,
+      type,
+      duration,
+      countdown: duration,
+      visible: true,
+      onClose,
+      countdownLabel,
+    };
+
+    setNotifies((prev) => [...prev, notify]);
 
     if (duration > 0) {
       let count = duration;
@@ -30,24 +39,31 @@ export function NotifyBarProvider({ children }) {
         );
         if (count <= 0) {
           clearInterval(interval);
-          handleClose(id);
+          handleClose(id, true);
         }
       }, 1000);
     }
   }, []);
 
-  const handleClose = useCallback((id) => {
+  const handleClose = useCallback((id, isAuto = false) => {
     setNotifies((prev) =>
       prev.map((n) => (n.id === id ? { ...n, visible: false } : n))
     );
     setTimeout(() => {
-      setNotifies((prev) => prev.filter((n) => n.id !== id));
+      setNotifies((prev) => {
+        const closed = prev.find((n) => n.id === id);
+        if (closed?.onClose && typeof closed.onClose === 'function') {
+          closed.onClose(isAuto);
+        }
+        return prev.filter((n) => n.id !== id);
+      });
     }, 300);
   }, []);
 
   return (
     <NotifyBarContext.Provider value={{ showNotifyBar: addNotify }}>
       {children}
+
       <Box
         sx={{
           position: 'fixed',
@@ -62,8 +78,9 @@ export function NotifyBarProvider({ children }) {
           pointerEvents: 'none',
         }}
       >
-        {notifies.map(({ id, message, type, countdown, duration, visible }) => {
+        {notifies.map(({ id, message, type, countdown, duration, visible, countdownLabel }) => {
           const { icon, bgColor, iconColor } = typeStyles[type] || typeStyles.success;
+
           return (
             <Fade in={visible} key={id}>
               <Box
@@ -89,7 +106,7 @@ export function NotifyBarProvider({ children }) {
                 <Box display="flex" alignItems="center" ml={5} gap={1}>
                   {duration > 0 && (
                     <Typography variant="caption" color="text.secondary">
-                      Auto closing in {countdown}s
+                      {(countdownLabel || "Auto closing in")} {countdown}s
                     </Typography>
                   )}
                   <IconButton size="small" onClick={() => handleClose(id)}>
@@ -106,4 +123,3 @@ export function NotifyBarProvider({ children }) {
 }
 
 export const useNotifyBar = () => useContext(NotifyBarContext);
-

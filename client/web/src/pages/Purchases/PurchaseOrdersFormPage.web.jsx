@@ -18,7 +18,7 @@ import UploadPreviewImage from '../Common/UploadPreviewImage.web';
 const purchaseDetailValidationSchema = yup.object({
   contactCode: yup.string().required('Supplier Name is required'),
   orderDate: yup.date().required('Date is required'),
-  orderDetail: yup.array()
+  orderDetails: yup.array()
     .of(
       yup.object().shape({
         itemCode: yup.string().required('Item is required'),
@@ -61,7 +61,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
     orderCode: '',
     orderType: 'PUR',
     contactCode: '',
-    orderDetail: [],
+    orderDetails: [],
     orderDate: new Date().toLocaleDateString('en-CA'),
     deliveryDate: null,
     paymentTerms: '',
@@ -164,19 +164,29 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
 
   const handleSubmit = async (values, { resetForm }) => {
     try {
-      const action = 'C';
+      let action;
 
-      values.orderDetail.forEach(od => {
+      values.orderDetails.forEach(od => {
         od.isItemExists = itemList.some(item => item.itemCode === od.itemCode);
       });
 
-      console.log(values);
+      let res;
 
-      // Create new purchase order
-      //const res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/createPurchaseOrder`, values);
+      if(order) {
+        action = 'U';
+        // Update purchase order
+        res = await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/${order.orderCode}/updatePurchaseOrder`, values);
+      }
+      else {
+        action = 'C';
+        // Create new purchase order
+        res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/createPurchaseOrder`, values);
+      }
+      
+      values = res.data;
 
-      //resetForm();
-      //onSuccess(action, res.data);
+      resetForm();
+      onSuccess(action, values);
     } catch (error) {
       console.error('Error saving order:', error);
       alert('Failed to save order.');
@@ -392,7 +402,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
 
             <Box display="flex" gap={2}>
               {/* 'Available Stock Items' table here */}
-              <FieldArray name="orderDetail">
+              <FieldArray name="orderDetails">
                 {({ push, remove, form }) => {
                   //const { values } = form;
 
@@ -432,10 +442,10 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                                   setFieldValue('totalDiscountPercentage', newValue);
 
                                   if(values.isOTSChecked) {
-                                    values.orderDetail.forEach((od, idx) => {
-                                      setFieldValue('orderDetail[' + idx + '].discount', newValue);
-                                      setFieldValue('orderDetail[' + idx + '].total', 
-                                                     calculateTotal(values.orderDetail[idx].quantity, values.orderDetail[idx].unitPrice, newValue));
+                                    values.orderDetails.forEach((od, idx) => {
+                                      setFieldValue('orderDetails[' + idx + '].discount', newValue);
+                                      setFieldValue('orderDetails[' + idx + '].total', 
+                                                     calculateTotal(values.orderDetails[idx].quantity, values.orderDetails[idx].unitPrice, newValue));
                                     });
                                   }
 
@@ -492,10 +502,10 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
 
                                       if(isChecked) {
                                         setFieldValue('totalDiscountPercentage',  0);
-                                        values.orderDetail.forEach((od, idx) => {
-                                          setFieldValue('orderDetail[' + idx + '].discount', 0);
-                                          setFieldValue('orderDetail[' + idx + '].total', 
-                                                         calculateTotal(values.orderDetail[idx].quantity, values.orderDetail[idx].unitPrice, 0));
+                                        values.orderDetails.forEach((od, idx) => {
+                                          setFieldValue('orderDetails[' + idx + '].discount', 0);
+                                          setFieldValue('orderDetails[' + idx + '].total', 
+                                                         calculateTotal(values.orderDetails[idx].quantity, values.orderDetails[idx].unitPrice, 0));
                                         });
                                       }
                                       else {
@@ -519,7 +529,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                       <Box height={300} width="100%">
                         <DataGrid
                           localeText={{ noRowsLabel: 'No record found.' }}
-                          rows={(values.orderDetail || []).map((item, index) => ({
+                          rows={(values.orderDetails || []).map((item, index) => ({
                             id: index,
                             ...item,
                             total: calculateTotal(item.quantity, item.unitPrice, item.discount),
@@ -674,6 +684,16 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                                 editable: false,
                               },
                               {
+                                field: 'description',
+                                headerName: '',
+                                width: 0,
+                                sortable: false,
+                                filterable: false,
+                                hideable: false,
+                                disableColumnMenu: true,
+                                editable: false,
+                              },
+                              {
                                 field: 'remainingStockQty',
                                 headerName: 'Remaining Qty',
                                 width: 150,
@@ -767,15 +787,21 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                               remainingStockQty : false,
                               itemImage: false,
                               itemName: false,
+                              description: false,
                               actions: true,
                             }}
                             processRowUpdate={(newRow, oldRow) => {
-                              const updatedItems = [...values.orderDetail];
+                              const updatedItems = [...values.orderDetails];
                               
                               let itemName = newRow.itemCode !== '' &&  itemList.find(item => item.itemCode === newRow.itemCode) !== undefined? 
                                   itemList.find(item => item.itemCode === newRow.itemCode).itemName
                                   :
                                   newRow.itemCode;
+
+                              let itemDescription = newRow.itemCode !== '' &&  itemList.find(item => item.itemCode === newRow.itemCode) !== undefined? 
+                              itemList.find(item => item.itemCode === newRow.itemCode).description
+                              :
+                              '';
 
                               updatedItems[newRow.id] = {
                                 ...newRow,
@@ -784,13 +810,14 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                                   :
                                   null,
                                 itemName: itemName,
+                                description: itemDescription,
                                 remainingStockQty: parseInt(Number(newRow.remainingStockQty)),
                                 quantity: parseInt(Number(newRow.quantity)),
                                 unitPrice: Number(newRow.unitPrice).toFixed(2),
                                 total: calculateTotal(newRow.quantity, newRow.unitPrice, newRow.discount),
                               };
 
-                              setFieldValue('orderDetail', updatedItems, true);
+                              setFieldValue('orderDetails', updatedItems, true);
                               return newRow;
                             }}
                             onProcessRowUpdateError={(error) => {
@@ -798,7 +825,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                               // Optional: Show a toast/snackbar here
                             }}
                             pagination={false} // disables pagination logic
-                            pageSize={values.orderDetail ? values.orderDetail.length : 0}
+                            pageSize={values.orderDetails ? values.orderDetails.length : 0}
                             hideFooterPagination={true} // hide the pagination UI
                             hideFooterSelectedRowCount={true} // optional: hide row selection count
                             sx={{
@@ -835,20 +862,20 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                             }}
                             slots={{
                               footer: () => {
-                                const grandTotal = values.orderDetail.reduce((sum, item) =>
+                                const grandTotal = values.orderDetails.reduce((sum, item) =>
                                   sum + parseFloat(item.quantity || 0) * parseFloat(item.unitPrice || 0) * (1 - parseFloat(item.discount || 0) / 100), 0);
                               
                                 // Update other fields also
                                 values.totalAmount = grandTotal.toFixed(2);
 
-                                const totalDiscountPrice = values.orderDetail.reduce((sum, item) =>
+                                const totalDiscountPrice = values.orderDetails.reduce((sum, item) =>
                                   sum + parseFloat(item.quantity || 0) * parseFloat(item.unitPrice || 0) * (parseFloat(item.discount/100 || 0))
                                 , 0);
 
                                 values.totalDiscountPrice = totalDiscountPrice.toFixed(2);
 
 
-                                const subTotal = values.orderDetail.reduce((sum, item) =>
+                                const subTotal = values.orderDetails.reduce((sum, item) =>
                                   sum + parseFloat(item.quantity || 0) * parseFloat(item.unitPrice || 0)
                                 , 0);
 
@@ -865,7 +892,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
                                     borderTop: '1px solid #ccc',
                                     backgroundColor: '#f9f9f9'
                                   }}>
-                                    Total Items: {values.orderDetail.length} | Grand Total: RM {grandTotal.toFixed(2)}
+                                    Total Items: {values.orderDetails.length} | Grand Total: RM {grandTotal.toFixed(2)}
                                   </div>
                                 );
                               }
@@ -879,14 +906,14 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
             </Box>
 
             {/* Error message for empty Item and invalid input of item details */}
-            {typeof errors.orderDetail === 'string' && (
+            {typeof errors.orderDetails === 'string' && (
               <div style={{ color: 'red', marginTop: 8 }}>
-                {errors.orderDetail}
+                {errors.orderDetails}
               </div>
             )}
 
-            {Array.isArray(errors.orderDetail) &&
-              errors.orderDetail.map((rowError, index) => (
+            {Array.isArray(errors.orderDetails) &&
+              errors.orderDetails.map((rowError, index) => (
                 rowError && (
                   <div key={index} style={{ color: 'red' }}>
                     Row {index + 1}:

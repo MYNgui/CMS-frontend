@@ -95,7 +95,7 @@ function ManageCompanyProfileMain({onViewDetail, isRefreshList, setIsRefreshList
         currentPage * itemsPerPage
     );
 
-    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/crud`;
+    const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/api`;
 
     // Axios instance for API requests
     const api = axios.create({

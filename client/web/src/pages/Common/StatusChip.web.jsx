@@ -1,66 +1,41 @@
 import React from 'react';
 import { Chip } from '@mui/material';
-import {
-  Edit as DraftIcon,
-  Lock as ClosedIcon,
-  CheckCircle as OpenIcon,
-  Receipt as BilledIcon,
-} from '@mui/icons-material';
+import * as MuiIcons from '@mui/icons-material';
 
-const statusMap = {
-  DRAFT: {
-    label: 'Draft',
-    icon: DraftIcon,
-    bgColor: '#6c757d',
-  },
-  PENDING_QUOTATION: {
-    label: 'Pending Quotation',
-    icon: BilledIcon,
-    bgColor: '#FFA500',
-  },
-  CLOSED: {
-    label: 'Closed',
-    icon: ClosedIcon,
-    bgColor: '#6f42c1',
-  },
-  OPEN: {
-    label: 'Open',
-    icon: OpenIcon,
-    bgColor: '#198754',
-  },
-  BILLED: {
-    label: 'Billed',
-    icon: BilledIcon,
-    bgColor: '#fd7e14',
-  },
-};
+const StatusChip = ({ status, size = 'small' }) => {
+  const Icon = status?.statusIcon && MuiIcons[status.statusIcon];
 
-const StatusChip = ({ status }) => {
-  const current = statusMap[status] || {
-    label: status,
-    icon: null,
-    bgColor: '#6c757d',
+  const sizeStyles = {
+    small: {
+      fontSize: '13px',
+      px: 0.5,
+      height: 24,
+    },
+    medium: {
+      fontSize: '14px',
+      px: 1,
+      height: 32,
+    },
   };
 
-  const Icon = current.icon;
+  const currentSize = sizeStyles[size] || sizeStyles.small;
 
   return (
     <Chip
       icon={Icon ? <Icon fontSize="small" /> : null}
-      label={current.label}
-      size="small"
+      label={status.statusLabel || status.statusCode}
+      size={size}
       sx={{
         color: '#fff',
         fontWeight: 500,
-        fontSize: '13px',
-        px: 0.5,
         borderRadius: '20px',
-        backgroundColor: current.bgColor,
+        backgroundColor: status.colorHex || '#6c757d',
         textTransform: 'capitalize',
         '.MuiChip-icon': {
           color: '#fff',
           marginLeft: '4px',
         },
+        ...currentSize,
       }}
     />
   );

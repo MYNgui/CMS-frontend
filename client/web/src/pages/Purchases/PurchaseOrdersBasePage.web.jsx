@@ -5,11 +5,16 @@ import PurchaseOrdersMainPage from './PurchaseOrdersMainPage.web';
 import PurchaseOrdersDetailsPage from './PurchaseOrdersDetailsPage.web';
 import { useNotifyBar } from '../Common/NotifyBarContext.web';
 import { Box } from '@mui/material';
+import { pdf } from '@react-pdf/renderer';
+import SendEmailPage from '../Common/SendEmailPage.web';
+import PurchaseOrdersPdfGenerator from './PurchaseOrdersPdfGenerator.web';
 
 function PurchaseOrdersBasePage() {
 
     const [previousPage, setPreviousPage] = useState('main');
     const [selectedItemFromMain, setSelectedItemFromMain] = useState(null);
+    const [showSendEmailPage, setShowSendEmailPage] = useState(false);
+    const [pdfAttachment, setPdfAttachment] = useState(null);
 
     const { showNotifyBar } = useNotifyBar();
 
@@ -44,10 +49,21 @@ function PurchaseOrdersBasePage() {
                 order={selectedItemFromMain}
                 previousPage={previousPage}
                 onSuccess={async (action, values) => {
-                    await handlePageChange('main', values);
+                    await handlePageChange('detail', values);
 
                     if (action === 'C') {
                         showNotifyBar({ message: "Purchase Order created successfully.", type: 'success', duration: 5 });
+                    }
+                    else if (action === 'U') {
+                        showNotifyBar({ message: "Purchase Order updated successfully.", type: 'success', duration: 5 });
+                    }
+
+                    if(values.status === 'PENDING_QUOTATION') {
+                        console.log('gg');
+                        const blob = await pdf(<PurchaseOrdersPdfGenerator order={values} />).toBlob();
+                        setPdfAttachment(blob);
+
+                        setShowSendEmailPage(true);
                     }
                 }}
                 onClose={handlePageChange}
@@ -61,7 +77,18 @@ function PurchaseOrdersBasePage() {
     
     return (
         <Box height="100%">
-            {pages[currentPage]}
+            {showSendEmailPage ? (
+                <SendEmailPage
+                    order={selectedItemFromMain}
+                    onClose={() => setShowSendEmailPage(false)}
+                    pdfAttachment={pdfAttachment}
+                />
+            ):
+            (
+                <>
+                    {pages[currentPage]}
+                </>
+            )}
         </Box>
     );
 }

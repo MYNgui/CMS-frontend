@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import {
-  Box, Typography, Button, IconButton, Tabs, Tab, useTheme, Card, CardContent
+  Box, Typography, Button, IconButton, Tabs, Tab, useTheme, Card, CardContent, Skeleton
 } from '@mui/material';
 import { Close, Edit } from '@mui/icons-material';
+import InboxIcon from '@mui/icons-material/MoveToInbox';
 import axios from 'axios';
 import ListSideBar from '../../Common/ListSideBar.web';
 import UploadPreviewImage from '../../Common/UploadPreviewImage.web';
@@ -99,6 +100,15 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
     </Box>
   );
 
+  const renderSkeleton = () => (
+    <Box p={3}>
+      <Skeleton variant="text" width="40%" height={40} />
+      <Box mt={3}>
+        <Skeleton variant="rectangular" width="100%" height={300} />
+      </Box>
+    </Box>
+  );
+
   const adjustmentColumns = [
     { field: 'adjustedAt', headerName: 'Date', flex: 1, valueFormatter: (value) => new Date(value).toLocaleDateString('en-CA') },
     { field: 'adjustmentType', headerName: 'Type', flex: 1 },
@@ -137,11 +147,19 @@ function ItemsDetailsPage({ goTo, selectedItemFromMain, setSelectedItemFromMain 
         />
       </Box>
 
-      <Box flexGrow={1} overflow="auto" ref={scrollContainerRef} position="relative">
+      <Box flexGrow={1} overflow="auto" ref={scrollContainerRef}>
         {!selectedItem ? (
-          <Box display="flex" justifyContent="center" alignItems="center" height="100%">
-            <Typography variant="h3" color="text.secondary">Select an item to view details</Typography>
-          </Box>
+          loading ? (
+            renderSkeleton()
+          ) : (
+            <Box display="flex" justifyContent="center" alignItems="center" height="100%">
+              <Box textAlign="center">
+                <InboxIcon sx={{ fontSize: 80, color: 'text.disabled' }} />
+                <Typography variant="h6" mt={2}>No Item selected</Typography>
+                <Typography variant="body2" color="text.secondary">Choose from the left to begin.</Typography>
+              </Box>
+            </Box>
+          )
         ) : showAdjustForm ? (
           <InventoryAdjustmentsFormPage
             item={selectedItem}
