@@ -94,7 +94,7 @@ function PurchaseOrdersDetailsPage({ goTo, selectedItemFromMain, setSelectedItem
       case 'sendMail': {
         const blob = await pdf(<PurchaseOrdersPdfGenerator order={selectedItem} />).toBlob();
         setPdfAttachment(blob);
-        console.log(blob);
+        //console.log(blob);
         setShowSendEmailPage(true);
         break;
       }

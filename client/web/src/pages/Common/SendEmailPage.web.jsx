@@ -52,7 +52,7 @@ const SendEmailPage = ({ order, onClose, pdfAttachment }) => {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 
-      console.log(res);
+      //console.log(res);
 
       showNotifyBar({ message: "Email sent successfully.", type: 'success', duration: 5 });
       resetForm();

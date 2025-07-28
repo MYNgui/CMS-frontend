@@ -51,7 +51,7 @@ const PurchaseOrdersPdfGenerator = ({ order }) => {
         orderDetailsChunks.push(null);
     }
 
-    console.log(orderDetailsChunks);
+    //console.log(orderDetailsChunks);
 
     // Purchase Receipt
     return (

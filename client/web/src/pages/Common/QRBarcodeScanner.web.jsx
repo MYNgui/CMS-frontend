@@ -14,7 +14,7 @@ const QRBarcodeScanner = ({ onScan, containerStyle, scannerTitle }) => {
     }
 
     if (data) {
-      console.log(data);
+      //console.log(data);
       setScannedData(data.toString());
       onScan(data.toString()); // Pass the scanned data to the parent
       closeDialog(); // Close the dialog after a successful scan

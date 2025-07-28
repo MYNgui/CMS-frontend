@@ -66,7 +66,7 @@ function MyProfile() {
 
     try {
       const decoded = jwtDecode.jwtDecode(token);
-      console.log(decoded);
+      //console.log(decoded);
 
       setUser(decoded.userDetails);
     } catch (err) {
@@ -122,7 +122,7 @@ function MyProfile() {
       }
 
       localStorage.setItem("token", res.data.token);
-      console.log(res);
+      //console.log(res);
       showNotifyBar({ message: "Profile updated successfully.", type: 'success', duration: 5 });
 
       fetchUser();

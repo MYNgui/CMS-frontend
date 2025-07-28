@@ -59,7 +59,7 @@ function PurchaseOrdersBasePage() {
                     }
 
                     if(values.status === 'PENDING_QUOTATION') {
-                        console.log('gg');
+                        //console.log('gg');
                         const blob = await pdf(<PurchaseOrdersPdfGenerator order={values} />).toBlob();
                         setPdfAttachment(blob);
 

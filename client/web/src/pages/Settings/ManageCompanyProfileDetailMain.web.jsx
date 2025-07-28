@@ -91,7 +91,7 @@ function ManageCompanyProfileDetailMain({ selectedCompany, onBack, sidebarIsColl
 
     const fetchCompanyInfo = async (companyCode) => {
         try {
-            console.log(companyCode);
+            //console.log(companyCode);
             showLoadingSpinner();
             const response = await api.get(`/companies/getCompanyByCode/${companyCode}`);
 

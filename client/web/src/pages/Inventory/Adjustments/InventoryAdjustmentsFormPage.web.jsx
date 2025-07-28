@@ -87,7 +87,7 @@ const InventoryAdjustmentsFormPage = ({ item, adjustmentMethod = 'single', onSuc
         inventoryAdjustmentDetails: payload,
       };
 
-      console.log('Submitting:', final);
+      //console.log('Submitting:', final);
 
       await axios.put(`${API_URL}/inventory/${item.itemCode}/adjustStock`, final);
 

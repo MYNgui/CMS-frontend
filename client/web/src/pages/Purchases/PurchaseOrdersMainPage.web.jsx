@@ -193,7 +193,7 @@ function PurchaseOrdersMainPage({ goTo }) {
               displayEmpty
               renderValue={(selected) => {
                 if (!selected) return 'All';
-                console.log(statuses);
+                //console.log(statuses);
                 const match = statuses.find((s) => s.statusCode === selected);
                 return match ? match.statusLabel : selected;
               }}
