@@ -19,6 +19,7 @@ import UsersBasePage from "./Settings/Users/UsersBasePage.web";
 import ProtectedRoute from "./Common/ProtectedRoute.web";
 import { getAllowedRolesForPath } from "./routeAccess";
 import MyProfile from "./Common/MyProfile.web";
+import POSPage from "./Sales/POS/POSPage.web";
 
 function AppRouter() {
   return (
@@ -27,6 +28,11 @@ function AppRouter() {
         <Route path="/" element={<BasePage />}>
           <Route path="my-profile" element={<MyProfile />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="pos" element={
+            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/pos") || []}>
+              <POSPage />
+            </ProtectedRoute>
+          } />
           <Route path="inventory/items" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/inventory/items") || []}>
               <ItemsBasePage />

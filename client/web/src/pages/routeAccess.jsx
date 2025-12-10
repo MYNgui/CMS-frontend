@@ -9,6 +9,8 @@ import {
     PeopleAltOutlined,
     SettingsOutlined,
     AssignmentInd,
+    Print,
+    ShoppingCart,
   } from '@mui/icons-material';
   
   export const menuItems = [
@@ -16,6 +18,11 @@ import {
       label: 'Dashboard',
       icon: <DashboardOutlined />,
       path: '/',
+    },
+    {
+      label: 'POS',
+      icon: <ShoppingCart />,
+      path: '/pos',
     },
     {
       label: 'Inventory',

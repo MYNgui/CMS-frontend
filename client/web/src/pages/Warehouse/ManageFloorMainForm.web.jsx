@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Grid, Card, CardContent, Typography, CardMedia, Button } from "@mui/material";
+import { Grid, Card, CardContent, Typography, CardMedia, Button, Box } from "@mui/material";
 import axios from "axios";
 import CustomMap from '../Common/Map.web';
 import CustomDialog from '../Common/NotificationDialog.web';
@@ -108,46 +108,48 @@ function ManageFloorMainForm({ navigateToWarehouse, navigateToCanvas }) {
       {/* If no warehouse is selected, show warehouse selection */}
       {!selectedWarehouse ? (
         <div>
-          <Typography variant="h5" gutterBottom>
-            Select a Warehouse
-          </Typography>
-          <Grid container spacing={2}>
-            {warehouses.map((warehouse) => (
-              <Grid item xs={12} sm={6} md={4} key={warehouse.id} style={{width: '30%'}}>
-                <Card
-                  elevation={3}
-                  style={{
-                    borderRadius: "12px",
-                    overflow: "hidden",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => handleWarehouseSelect(warehouse)}
-                >
-                  <CardContent>
-                    <Typography variant="h6">{warehouse.warehouseCode}</Typography>
-                    <CustomMap
-                      disabled
-                      mapSize={{
-                        height: '300px',
-                        width:'300px'
-                      }}
-                      //defaultLocation={[warehouse.latitude, warehouse.longitude]}
-                      locationData={warehouse}
-                      // onMarkerSelected={(loc) => {
-                      //   console.log(loc);
-                      //   setSelectedLocation([loc.latitude, loc.longitude]);
-                      //   handleMarkerClick(loc.id);
-                      // }}
-                      selectedLocation={[warehouse.latitude, warehouse.longitude]}
-                    />
-                    <Typography variant="body2" color="textSecondary">
-                      Location: {warehouse.warehouseName}
-                    </Typography>
-                  </CardContent>
-                </Card>
-              </Grid>
-            ))}
-          </Grid>
+          <Box p={3}>
+            <Typography variant="h5" gutterBottom>
+              Select a Warehouse
+            </Typography>
+            <Grid container spacing={2}>
+              {warehouses.map((warehouse) => (
+                <Grid item xs={12} sm={6} md={4} key={warehouse.id} style={{width: '30%'}}>
+                  <Card
+                    elevation={3}
+                    style={{
+                      borderRadius: "12px",
+                      overflow: "hidden",
+                      cursor: "pointer",
+                    }}
+                    onClick={() => handleWarehouseSelect(warehouse)}
+                  >
+                    <CardContent>
+                      <Typography variant="h6">{warehouse.warehouseCode}</Typography>
+                      <CustomMap
+                        disabled
+                        mapSize={{
+                          height: '300px',
+                          width:'300px'
+                        }}
+                        //defaultLocation={[warehouse.latitude, warehouse.longitude]}
+                        locationData={warehouse}
+                        // onMarkerSelected={(loc) => {
+                        //   console.log(loc);
+                        //   setSelectedLocation([loc.latitude, loc.longitude]);
+                        //   handleMarkerClick(loc.id);
+                        // }}
+                        selectedLocation={[warehouse.latitude, warehouse.longitude]}
+                      />
+                      <Typography variant="body2" color="textSecondary">
+                        Location: {warehouse.warehouseName}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
         </div>
       ) : (
         // If a warehouse is selected, show its floors

@@ -20,6 +20,7 @@ const UploadPreviewImage = ({
   onImgUpload,
   imagePath,
   viewMode,
+  disableClick,
 }) => {
   const [image, setImage] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -54,7 +55,7 @@ const UploadPreviewImage = ({
   };
 
   const handleClickFrame = () => {
-    if (image) {
+    if (image && !disableClick) {
       setPreviewOpen(true);
     } else if (!viewMode) {
       fileInputRef.current?.click();
@@ -63,7 +64,7 @@ const UploadPreviewImage = ({
 
   const handleClickImage = (e) => {
     e.stopPropagation(); // prevent triggering file upload
-    if (image) {
+    if (image && !disableClick) {
       setPreviewOpen(true);
     }
   };
