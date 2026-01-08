@@ -16,35 +16,45 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
   const [payment, setPayment] = useState(initialPayment);
 
   useEffect(() => {
-    if (open) {
-      setPayment(initialPayment);
-    }
+    if (open) setPayment(initialPayment);
   }, [open]);
 
-  const grandTotal = Number(totals.grandTotal || 0);
+  const grandTotal = Number(totals || 0);
   const paid = Number(payment.paid || 0);
   const change = paid - grandTotal;
 
   const handleConfirm = async () => {
-    try {
-      if (!cart?.length) return;
+    if (!cart?.length) return;
 
+    try {
       const payload = {
-        items: cart.map(c => ({
-          itemId: c.itemId,
-          qty: c.qty,
-          price: c.price
+        createdBy: '',
+        contactCode: 'WALKIN',
+        status: 'COMPLETED',
+        totalAmount: totals,
+        remarks: payment.note,
+        orderDetails: cart.map(item => ({
+          itemCode: item.itemCode,
+          itemName: item.itemName,
+          quantity: item.quantity,
+          unitPrice: item.price,
+          total: item.itemsubtotal,
         })),
-        totals,
-        payment,
       };
 
-      await axios.post(`${API_URL}/pos/checkout`, payload);
-      showNotifyBar('✅ Sale completed', 'success');
-      onCheckoutSuccess?.();
+      const res = await axios.post(`${API_URL}/sales/pos/checkout`, payload);
+
+      showNotifyBar({ message: 'Sale completed', type: 'success', duration: 5 });
+
+      onCheckoutSuccess?.({
+        orderCode: res.data.orderCode,
+        paidAmount: paid,
+        changeAmount: change,
+      });
+
     } catch (err) {
       console.error(err);
-      showNotifyBar('❌ Checkout failed', 'error');
+      showNotifyBar({ message: 'Checkout failed', type: 'fail', duration: 5 });
     } finally {
       onClose();
     }
@@ -62,15 +72,13 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
           height: '90%',
           display: 'flex',
           flexDirection: 'column'
-        },
+        }
       }}
     >
-      {/* Title */}
       <DialogTitle sx={{ fontWeight: 'bold', fontSize: '1.6rem' }}>
         🛒 Checkout
       </DialogTitle>
 
-      {/* Scrollable Content */}
       <DialogContent dividers sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {/* Cart Items Table */}
         <TableContainer component={Paper} sx={{ flex: 1, overflowY: 'auto', mb: 2 }}>
@@ -78,43 +86,21 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
             <TableHead>
               <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
                 <TableCell><b>Item</b></TableCell>
-                <TableCell align="center"><b>Qty</b></TableCell>
+                <TableCell align="center"><b>Quantity</b></TableCell>
                 <TableCell align="right"><b>Price (RM)</b></TableCell>
                 <TableCell align="right"><b>Subtotal (RM)</b></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {cart.map((it) => (
-                <TableRow
-                  key={it.itemId}
-                  sx={{
-                    '&:nth-of-type(odd)': { backgroundColor: '#fafafa' },
-                    '&:hover': { backgroundColor: '#f0f8ff' }
-                  }}
-                >
-                  {/* Item Name */}
-                  <TableCell>
-                    <Typography variant="body2" fontWeight={500}>
-                      {it.itemName}
-                    </Typography>
-                  </TableCell>
-
-                  {/* Qty */}
-                  <TableCell align="center">
-                    {it.qty}
-                  </TableCell>
-
-                  {/* Price */}
-                  <TableCell align="right">
-                    {it.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </TableCell>
-
-                  {/* Subtotal */}
-                  <TableCell align="right">
-                    <Typography fontWeight="bold">
-                      {(it.qty * it.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </Typography>
-                  </TableCell>
+              {cart.map(it => (
+                <TableRow key={it.itemId} sx={{
+                  '&:nth-of-type(odd)': { backgroundColor: '#fafafa' },
+                  '&:hover': { backgroundColor: '#f0f8ff' }
+                }}>
+                  <TableCell>{it.itemName}</TableCell>
+                  <TableCell align="center">{it.quantity}</TableCell>
+                  <TableCell align="right">{it.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                  <TableCell align="right">{(it.quantity * it.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -129,7 +115,6 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
         </Box>
       </DialogContent>
 
-      {/* Sticky Bottom Section */}
       <Box sx={{ p: 2, borderTop: '1px solid #eee' }}>
         {/* Payment Section */}
         <Box display="flex" gap={2} mb={2}>
@@ -156,7 +141,7 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
           />
         </Box>
 
-        {/* Note Field */}
+        {/* Note */}
         <TextField
           fullWidth
           label="Note (optional)"
@@ -167,14 +152,10 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
           sx={{ mb: 2 }}
         />
 
-        {/* Change / Short */}
+        {/* Change Display */}
         {payment.paid && (
           <Box textAlign="right" mb={1}>
-            <Typography
-              variant="subtitle1"
-              color={change < 0 ? 'error' : 'success.main'}
-              fontWeight="bold"
-            >
+            <Typography variant="subtitle1" color={change < 0 ? 'error' : 'success.main'} fontWeight="bold">
               {change < 0
                 ? `Short: RM ${Math.abs(change).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                 : `Change: RM ${change.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
@@ -182,18 +163,9 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
           </Box>
         )}
 
-        {/* Actions */}
         <DialogActions>
-          <Button onClick={onClose} color="inherit">
-            Cancel
-          </Button>
-          <Button
-            onClick={handleConfirm}
-            variant="contained"
-            disabled={cart.length === 0}
-          >
-            Confirm
-          </Button>
+          <Button onClick={onClose} color="inherit">Cancel</Button>
+          <Button onClick={handleConfirm} variant="contained" disabled={cart.length === 0}>Confirm</Button>
         </DialogActions>
       </Box>
     </Dialog>

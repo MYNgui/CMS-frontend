@@ -22,7 +22,7 @@ import {
     {
       label: 'POS',
       icon: <ShoppingCart />,
-      path: '/pos',
+      path: '/order/sales/pos',
     },
     {
       label: 'Inventory',
@@ -37,7 +37,7 @@ import {
       icon: <ShoppingBagOutlined />,
       //allowedRoles: ['ADM'],
       submenu: [
-        { label: 'Purchase Orders', icon: <StickyNote2 />, path: '/order/purchase/manage', },
+        { label: 'Purchase Orders', icon: <StickyNote2 />, path: '/order/purchases/manage', },
       ],
     },
     {

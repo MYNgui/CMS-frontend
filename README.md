@@ -46,6 +46,7 @@ touch hooks/useLocation.js
   npm install jwt-decode
   npm install framer-motion
   npm install dayjs
+  npm install socket.io-client
 
 
 
@@ -110,6 +111,8 @@ npm install bcryptjs
 npm install jsonwebtoken
 npm install multer
 npm install nodemailer
+npm install socket.io
+
 
 
 --Database--

@@ -1,5 +1,5 @@
 // AppRouter.jsx
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
 import ForgotPasswordPage from "./Authentication/ForgotPassword.web";
 import LoginPage from "./Authentication/Login.web";
 import LogoutPage from "./Authentication/Logout.web";
@@ -20,6 +20,8 @@ import ProtectedRoute from "./Common/ProtectedRoute.web";
 import { getAllowedRolesForPath } from "./routeAccess";
 import MyProfile from "./Common/MyProfile.web";
 import POSPage from "./Sales/POS/POSPage.web";
+import POSReceiptPage from "./Sales/POS/POSReceiptPage.web";
+import POSCustomerDisplay from "./Sales/POS/POSCustomerDisplay.web";
 
 function AppRouter() {
   return (
@@ -28,11 +30,6 @@ function AppRouter() {
         <Route path="/" element={<BasePage />}>
           <Route path="my-profile" element={<MyProfile />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="pos" element={
-            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/pos") || []}>
-              <POSPage />
-            </ProtectedRoute>
-          } />
           <Route path="inventory/items" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/inventory/items") || []}>
               <ItemsBasePage />
@@ -43,16 +40,20 @@ function AppRouter() {
               <ManageProductMainForm />
             </ProtectedRoute>
           } />
-          <Route path="order/purchase/manage" element={
-            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/purchase/manage") || []}>
+          <Route path="order/purchases/manage" element={
+            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/purchases/manage") || []}>
               <PurchaseOrdersBasePage />
             </ProtectedRoute>
           } />
-          <Route path="order/sale/manage" element={
-            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/sale/manage") || []}>
-              <ManageSalePage />
+          <Route path="order/sales" element={
+            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/sales") || []}>
+              <Outlet />
             </ProtectedRoute>
-          } />
+
+          }>
+            <Route path="pos" element={<POSPage />} />
+            <Route path="pos/receipt/:orderCode" element={<POSReceiptPage />} />
+          </Route>
           <Route path="warehouse/manage" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/warehouse/manage") || []}>
               <ManageWarehouseMainForm />
@@ -79,6 +80,12 @@ function AppRouter() {
             </ProtectedRoute>
           } />
         </Route>
+
+        <Route path="/order/sales/pos/display" element={
+          <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/sales/pos/display") || []}>
+            <POSCustomerDisplay />
+          </ProtectedRoute>
+        } />
 
         {/* Auth routes */}
         <Route path="/login" element={<LoginPage />} />

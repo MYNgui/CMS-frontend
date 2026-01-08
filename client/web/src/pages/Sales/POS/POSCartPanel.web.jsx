@@ -12,9 +12,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import CleaningServicesIcon from '@mui/icons-material/CleaningServices';
 import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
 
-export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onClear, onCheckout }) {
+export default function POSCartPanel({ items, totals, onQuantityChange, onRemove, onClear, onCheckout }) {
   const totalItems = items.length;
-  const totalQty = items.reduce((sum, it) => sum + (it.qty || 0), 0);
+  const totalQuantity = items.reduce((sum, it) => sum + (it.quantity || 0), 0);
 
   return (
     <Box
@@ -93,7 +93,7 @@ export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onC
                   SKU: {it.sku ?? '-'}
                 </Typography>
 
-                {/* Price × Qty = Subtotal */}
+                {/* Price × Quantity = Subtotal */}
                 <Box
                   display="flex"
                   alignItems="center"
@@ -107,8 +107,8 @@ export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onC
                   <Box display="flex" alignItems="center" sx={{ flex: 1, justifyContent: 'center' }}>
                     <Typography variant="body2">×</Typography>
                     <TextField
-                      value={it.qty}
-                      onChange={(e) => onQtyChange(it.itemId, Number(e.target.value || 1))}
+                      value={it.quantity}
+                      onChange={(e) => onQuantityChange(it.itemId, Number(e.target.value || 1))}
                       type="number"
                       size="small"
                       inputProps={{ min: 1, style: { textAlign: 'center' } }}
@@ -121,7 +121,7 @@ export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onC
                     fontWeight={600}
                     sx={{ width: 120, textAlign: 'right' }}
                   >
-                    = RM {(it.qty * it.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    = RM {(it.quantity * it.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </Typography>
                 </Box>
               </Box>
@@ -154,14 +154,14 @@ export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onC
           <Typography variant="body2" color="text.secondary">
             Total Quantity:
           </Typography>
-          <Typography variant="body2">{totalQty}</Typography>
+          <Typography variant="body2">{totalQuantity}</Typography>
         </Box>
 
         {/* Totals */}
         <Box display="flex" justifyContent="space-between" mt={1}>
           <Typography variant="subtitle1">Subtotal:</Typography>
           <Typography variant="subtitle1" fontWeight={500}>
-            RM {totals.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            RM {totals.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Typography>
         </Box>
         <Box display="flex" justifyContent="space-between">
@@ -169,7 +169,7 @@ export default function POSCartPanel({ items, totals, onQtyChange, onRemove, onC
             Grand Total:
           </Typography>
           <Typography variant="h6" fontWeight="bold">
-            RM {totals.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            RM {totals.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </Typography>
         </Box>
       </Box>

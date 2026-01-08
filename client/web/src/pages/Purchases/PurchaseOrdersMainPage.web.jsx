@@ -52,7 +52,7 @@ function PurchaseOrdersMainPage({ goTo }) {
 
   const fetchPurchaseOrders = async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/getAllOrders/PUR`);
+      const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/list`);
       setPurchaseOrders(response.data);
       setFilteredOrders(response.data);
     } catch (error) {

@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { useNavigate } from "react-router-dom";
 import {
   Box, Paper, TextField, IconButton, InputAdornment,
-  Typography, Button, Divider, Tooltip
+  Button, Divider, Tooltip, Typography
 } from '@mui/material';
 import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
 import SearchIcon from '@mui/icons-material/Search';
@@ -13,228 +14,202 @@ import POSCheckoutDialog from './POSCheckoutDialog.web';
 import QRBarcodeScanner from '../../Common/QRBarcodeScanner.web';
 import { useNotifyBar } from '../../Common/NotifyBarContext.web';
 import axios from 'axios';
+import { io } from 'socket.io-client';
 
 const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/api`;
+const socket = io(import.meta.env.VITE_CMS_BACKEND_URL);
 
 export default function POSPage() {
   const { showNotifyBar } = useNotifyBar();
+  const navigate = useNavigate();
 
-  // products
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState([]);
   const [query, setQuery] = useState('');
   const [scanOpen, setScanOpen] = useState(false);
-
-  // cart
-  const [cart, setCart] = useState([]); // [{itemId, itemName, price, qty, sku}]
+  const [cart, setCart] = useState([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutSummary, setCheckoutSummary] = useState(null);
 
-  /** Fetch items */
-  const fetchItems = async (keyword = '') => {
+  /* =========================
+     FETCH ITEMS
+  ========================= */
+  const fetchItems = useCallback(async (keyword = '') => {
     setLoading(true);
     try {
       const res = await axios.get(`${API_URL}/items/getAllItems`);
-      let allItems = res.data || [];
+      let data = res.data || [];
 
-      // If keyword entered, filter items locally
-      if (keyword.trim() !== '') {
-        allItems = allItems.filter((item) =>
-          (item.itemName?.toLowerCase() || '').includes(keyword.toLowerCase()) ||
-          (item.sku?.toLowerCase() || '').includes(keyword.toLowerCase())
+      if (keyword.trim()) {
+        const q = keyword.toLowerCase();
+        data = data.filter(i =>
+          i.itemName?.toLowerCase().includes(q) ||
+          i.sku?.toLowerCase().includes(q)
         );
       }
-
-      setItems(allItems);
-    } catch (err) {
-      console.error(err);
+      setItems(data);
+    } catch {
       showNotifyBar('Failed to load items', 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [showNotifyBar]);
 
-  useEffect(() => {
-    fetchItems();
-  }, []);
+  useEffect(() => { fetchItems(); }, [fetchItems]);
 
-  /** Handlers */
-  const handleSearch = (e) => {
-    e?.preventDefault?.();
-    fetchItems(query);
-  };
-
-  const handleScan = (value) => {
-    setScanOpen(false);
-    if (!value) return;
-    const found = items.find(i =>
-      String(i.sku) === String(value) || String(i.barcode) === String(value)
-    );
-    if (found) {
-      addToCart(found);
-    } else {
-      fetchItems(value).then(() => {
-        setTimeout(() => {
-          const again = items.find(i =>
-            String(i.sku) === String(value) || String(i.barcode) === String(value)
-          );
-          if (again) addToCart(again);
-          else showNotifyBar('Item not found for scanned code.', 'warning');
-        }, 0);
-      });
-    }
-  };
-
+  /* =========================
+     CART LOGIC
+  ========================= */
   const addToCart = (prod) => {
     setCart(prev => {
-      const idx = prev.findIndex(p => p.itemId === prod.id || p.itemId === prod.itemId);
-      if (idx > -1) {
-        const copy = [...prev];
-        copy[idx] = { ...copy[idx], qty: copy[idx].qty + 1 };
-        return copy;
+      const found = prev.find(p => p.itemCode === prod.itemCode);
+      if (found) {
+        return prev.map(p =>
+          p.itemCode === prod.itemCode
+            ? { ...p, quantity: p.quantity + 1, itemsubtotal: (p.quantity + 1) * Number(prod.sellingPrice) }
+            : p
+        );
       }
       return [
         ...prev,
         {
-          itemId: prod.id ?? prod.itemId,
+          itemId: prod.id,
+          itemCode: prod.itemCode,
           itemName: prod.itemName,
           price: Number(prod.sellingPrice || 0),
-          qty: 1,
-          sku: prod.sku
+          quantity: 1,
+          sku: prod.sku,
+          itemsubtotal: Number(prod.sellingPrice || 0),
         }
       ];
     });
   };
 
   const removeFromCart = (itemId) =>
-    setCart(prev => prev.filter(x => x.itemId !== itemId));
+    setCart(prev => prev.filter(i => i.itemId !== itemId));
 
-  const updateQty = (itemId, qty) =>
+  const updateQuantity = (itemId, qty) =>
     setCart(prev =>
-      prev.map(x =>
-        x.itemId === itemId ? { ...x, qty: Math.max(1, qty) } : x
+      prev.map(i =>
+        i.itemId === itemId
+          ? { ...i, quantity: Math.max(1, qty), itemsubtotal: Math.max(1, qty) * i.price }
+          : i
       )
     );
 
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setCart([]);
+    socket.emit("POS_CLEAR_CART");
+  };
 
-  /** Totals */
+  /* =========================
+     TOTALS
+  ========================= */
   const totals = useMemo(() => {
-    const subtotal = cart.reduce((s, x) => s + x.qty * x.price, 0);
-    return { subtotal, grandTotal: subtotal };
+    return cart.reduce((sum, i) => sum + i.quantity * i.price, 0);
   }, [cart]);
 
+  /* =========================
+     CUSTOMER DISPLAY SYNC
+  ========================= */
+  useEffect(() => {
+    if (!cart.length) {
+      socket.emit("POS_CLEAR_CART");
+      return;
+    }
+
+    socket.emit("POS_DISPLAY_UPDATE", {
+      items: cart,
+      total: totals,
+    });
+  }, [cart, totals]);
+
+  /* =========================
+     BARCODE SCAN
+  ========================= */
+  const handleScan = (value) => {
+    setScanOpen(false);
+    if (!value) return;
+
+    const found = items.find(i =>
+      String(i.sku) === String(value) ||
+      String(i.barcode) === String(value)
+    );
+
+    found
+      ? addToCart(found)
+      : showNotifyBar('Item not found', 'warning');
+  };
+
+  /* =========================
+     CHECKOUT SUCCESS HANDLER
+  ========================= */
+  const handleCheckoutSuccess = ({ orderCode, paidAmount, changeAmount }) => {
+    // Notify customer display
+    socket.emit("POS_DISPLAY_STATE", {
+      mode: "CHECKOUT",
+      data: { total: totals, paid: paidAmount, change: changeAmount }
+    });
+
+    // Show staff overlay
+    setCheckoutSummary({ orderCode, paidAmount, changeAmount, total: totals });
+
+    // Clear cart
+    // setCart([]);
+  };
+
+  /* =========================
+     RENDER
+  ========================= */
   return (
     <Box p={2} height="100%" display="flex" flexDirection="column" gap={2}>
-      {/* Main content: fixed 60% + 40% */}
       <Box display="flex" flex={1} minHeight={0} gap={2}>
-        {/* Products list (60%) */}
-        <Box
-          flex="0 0 60%"
-          display="flex"
-          flexDirection="column"
-          minHeight={0}
-        >
-          <Paper
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              flex: 1,
-              minHeight: 0,
-            }}
-          >
-            {/* Sticky Search Bar */}
-            <Box
-              sx={{
-                position: 'sticky',
-                top: 0,
-                zIndex: 2,
-                bgcolor: 'background.paper',
-                p: 2,
-                borderBottom: 1,
-                borderColor: 'divider',
-              }}
-            >
-              <Box component="form" onSubmit={handleSearch} display="flex" gap={1}>
+        {/* PRODUCTS */}
+        <Box flex="0 0 60%" display="flex" flexDirection="column">
+          <Paper sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ p: 2, borderBottom: 1 }}>
+              <Box display="flex" gap={1}>
                 <TextField
                   fullWidth
                   size="small"
-                  placeholder="Search item name / SKU / barcode"
+                  placeholder="Search item / SKU"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon />
-                      </InputAdornment>
-                    ),
-                  }}
+                  InputProps={{ startAdornment: (<InputAdornment position="start"><SearchIcon /></InputAdornment>) }}
                 />
-                <Button variant="contained" onClick={handleSearch}>
-                  Search
-                </Button>
-                <Button
-                  variant="outlined"
-                  startIcon={<QrCodeScannerIcon />}
-                  onClick={() => setScanOpen(true)}
-                >
-                  Scan
-                </Button>
-                <Tooltip title="Reload products">
-                  <IconButton onClick={() => fetchItems(query)}>
-                    <RefreshIcon />
-                  </IconButton>
+                <Button onClick={() => fetchItems(query)} variant="contained">Search</Button>
+                <Button variant="outlined" startIcon={<QrCodeScannerIcon />} onClick={() => setScanOpen(true)}>Scan</Button>
+                <Tooltip title="Reload">
+                  <IconButton onClick={() => fetchItems()}><RefreshIcon /></IconButton>
                 </Tooltip>
               </Box>
             </Box>
 
-            {/* Auto-resizing Product Grid */}
-            <Box
-              sx={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                p: 2,
-                minHeight: 0,
-              }}
-            >
-              <POSProductGrid
-                loading={loading}
-                products={items}
-                onAdd={addToCart}
-              />
+            <Box sx={{ flex: 1, p: 2 }}>
+              <POSProductGrid loading={loading} products={items} onAdd={addToCart} />
             </Box>
           </Paper>
         </Box>
 
-        {/* Cart (40%) */}
-        <Box flex="0 0 40%" height="100%">
-          <Paper
-            sx={{
-              p: 2,
-              height: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
+        {/* CART */}
+        <Box flex="0 0 40%">
+          <Paper sx={{ p: 2, height: '100%', display: 'flex', flexDirection: 'column' }}>
             <POSCartPanel
               items={cart}
               totals={totals}
-              onQtyChange={updateQty}
+              onQuantityChange={updateQuantity}
               onRemove={removeFromCart}
               onClear={clearCart}
             />
 
             <Divider sx={{ my: 2 }} />
 
-            {/* Checkout Button */}
             <Button
-              variant="contained"
-              color="primary"
               fullWidth
+              variant="contained"
               startIcon={<ShoppingCartCheckoutIcon />}
-              sx={{ mt: 2, py: 1.2, fontWeight: 600 }}
+              disabled={!cart.length}
               onClick={() => setCheckoutOpen(true)}
-              disabled={cart.length === 0}
             >
               Checkout
             </Button>
@@ -242,26 +217,65 @@ export default function POSPage() {
         </Box>
       </Box>
 
-      {/* Barcode Scanner Modal */}
-      {scanOpen && (
-        <QRBarcodeScanner
-          open={scanOpen}
-          onClose={() => setScanOpen(false)}
-          onDetected={handleScan}
-        />
-      )}
+      {/* SCANNER */}
+      {scanOpen && <QRBarcodeScanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={handleScan} />}
 
-      {/* Checkout Modal */}
+      {/* CHECKOUT DIALOG */}
       <POSCheckoutDialog
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         cart={cart}
         totals={totals}
-        onCheckoutSuccess={() => {
-          setCheckoutOpen(false);
-          clearCart();
-        }}
+        onCheckoutSuccess={handleCheckoutSuccess}
       />
+
+      {/* STAFF OVERLAY AFTER CHECKOUT */}
+      {checkoutSummary && (
+        <Box
+          position="fixed"
+          top={0}
+          left={0}
+          width="100%"
+          height="100%"
+          bgcolor="rgba(0,0,0,0.8)"
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          zIndex={9999}
+        >
+          <Paper sx={{ p: 4, width: 400, textAlign: "center" }}>
+            <Typography variant="h4" fontWeight="bold" mb={2}>PAYMENT SUCCESS</Typography>
+            <Typography variant="h5" mb={1}>Total: RM {checkoutSummary.total.toFixed(2)}</Typography>
+            <Typography variant="h5" mb={1}>Paid: RM {checkoutSummary.paidAmount.toFixed(2)}</Typography>
+            <Typography variant="h5" mb={2}>Change: RM {checkoutSummary.changeAmount.toFixed(2)}</Typography>
+
+            <Button
+              variant="contained"
+              fullWidth
+              sx={{ mb: 1 }}
+              onClick={() => {
+                navigate(`/order/sales/pos/receipt/${checkoutSummary.orderCode}`);
+                socket.emit("POS_DISPLAY_CLEAR"); // Reset customer display
+                setCheckoutSummary(null);
+              }}
+            >
+              Go to Receipt
+            </Button>
+
+            <Button
+              variant="outlined"
+              fullWidth
+              onClick={() => {
+                socket.emit("POS_DISPLAY_CLEAR"); // Reset customer display
+                setCheckoutSummary(null);
+                setCart([]);
+              }}
+            >
+              Back to POS
+            </Button>
+          </Paper>
+        </Box>
+      )}
     </Box>
   );
 }

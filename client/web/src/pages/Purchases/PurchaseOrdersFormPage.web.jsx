@@ -175,12 +175,12 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
       if(order) {
         action = 'U';
         // Update purchase order
-        res = await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/${order.orderCode}/updatePurchaseOrder`, values);
+        res = await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/${order.orderCode}/update`, values);
       }
       else {
         action = 'C';
         // Create new purchase order
-        res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/orders/createPurchaseOrder`, values);
+        res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/create`, values);
       }
       
       values = res.data;
