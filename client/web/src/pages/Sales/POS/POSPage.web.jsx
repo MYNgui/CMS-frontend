@@ -4,6 +4,7 @@ import {
   Box, Paper, TextField, IconButton, InputAdornment,
   Button, Divider, Tooltip, Typography
 } from '@mui/material';
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import ShoppingCartCheckoutIcon from '@mui/icons-material/ShoppingCartCheckout';
 import SearchIcon from '@mui/icons-material/Search';
 import QrCodeScannerIcon from '@mui/icons-material/QrCodeScanner';
@@ -18,6 +19,8 @@ import { io } from 'socket.io-client';
 
 const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/api`;
 const socket = io(import.meta.env.VITE_CMS_BACKEND_URL);
+
+const SUCCESS_GREEN = "#2ECC71";
 
 export default function POSPage() {
   const { showNotifyBar } = useNotifyBar();
@@ -243,30 +246,70 @@ export default function POSPage() {
           alignItems="center"
           zIndex={9999}
         >
-          <Paper sx={{ p: 4, width: 400, textAlign: "center" }}>
-            <Typography variant="h4" fontWeight="bold" mb={2}>PAYMENT SUCCESS</Typography>
-            <Typography variant="h5" mb={1}>Total: RM {checkoutSummary.total.toFixed(2)}</Typography>
-            <Typography variant="h5" mb={1}>Paid: RM {checkoutSummary.paidAmount.toFixed(2)}</Typography>
-            <Typography variant="h5" mb={2}>Change: RM {checkoutSummary.changeAmount.toFixed(2)}</Typography>
-
+          <Paper sx={{ p: 4, width: 400 }}>
+            {/* ICON */}
+            <Box display="flex" justifyContent="center" mb={2}>
+              <CheckCircleIcon
+                sx={{
+                  fontSize: "5rem",
+                  color: SUCCESS_GREEN,
+                }}
+              />
+            </Box>
+        
+            <Typography variant="h4" fontWeight="bold" mb={3} textAlign="center">
+              PAYMENT SUCCESS
+            </Typography>
+        
+            {/* Grid container for totals */}
+            <Box display="grid" gridTemplateColumns="1fr 40px 100px" rowGap={1} mb={3}>
+              {/* Total */}
+              <Typography sx={{ fontSize: '1.5rem' }}>Total:</Typography>
+              <Typography textAlign="center" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                RM
+              </Typography>
+              <Typography textAlign="right" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                {checkoutSummary.total.toFixed(2)}
+              </Typography>
+        
+              {/* Paid */}
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Paid:</Typography>
+              <Typography textAlign="center" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                RM
+              </Typography>
+              <Typography textAlign="right" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                {checkoutSummary.paidAmount.toFixed(2)}
+              </Typography>
+        
+              {/* Change */}
+              <Typography sx={{ fontSize: '1.5rem', fontWeight: 'bold' }}>Change:</Typography>
+              <Typography textAlign="center" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                RM
+              </Typography>
+              <Typography textAlign="right" fontWeight="bold" sx={{ fontSize: '1.5rem' }}>
+                {checkoutSummary.changeAmount.toFixed(2)}
+              </Typography>
+            </Box>
+        
             <Button
               variant="contained"
               fullWidth
-              sx={{ mb: 1 }}
+              sx={{ mb: 1, fontSize: '1.25rem' }}
               onClick={() => {
                 navigate(`/order/sales/pos/receipt/${checkoutSummary.orderCode}`);
-                socket.emit("POS_DISPLAY_CLEAR"); // Reset customer display
+                socket.emit("POS_DISPLAY_CLEAR");
                 setCheckoutSummary(null);
               }}
             >
               Go to Receipt
             </Button>
-
+        
             <Button
               variant="outlined"
               fullWidth
+              sx={{ fontSize: '1.25rem' }}
               onClick={() => {
-                socket.emit("POS_DISPLAY_CLEAR"); // Reset customer display
+                socket.emit("POS_DISPLAY_CLEAR");
                 setCheckoutSummary(null);
                 setCart([]);
               }}
@@ -274,7 +317,7 @@ export default function POSPage() {
               Back to POS
             </Button>
           </Paper>
-        </Box>
+        </Box>      
       )}
     </Box>
   );

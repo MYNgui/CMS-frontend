@@ -1,100 +1,252 @@
-import React, { useEffect, useState } from "react";
-import { Box, Typography, Divider, Modal } from "@mui/material";
+import React, { useEffect, useState, useMemo } from "react";
+import {
+  Box,
+  Typography,
+  Dialog,
+  DialogContent
+} from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { io } from "socket.io-client";
 
-const socket = io(import.meta.env.VITE_CMS_BACKEND_URL, { transports: ["websocket"] });
+const socket = io(import.meta.env.VITE_CMS_BACKEND_URL, {
+  transports: ["websocket"]
+});
 
-const Row = ({ label, value, bold }) => (
-  <Box display="flex" justifyContent="space-between" mb={1}>
-    <Typography variant="h5" fontWeight={bold ? "bold" : "normal"}>{label}</Typography>
-    <Typography variant="h5" fontWeight={bold ? "bold" : "normal"}>
-      RM {Number(value || 0).toLocaleString("en-MY",{ minimumFractionDigits: 2 })}
-    </Typography>
-  </Box>
-);
+/* =========================
+   COLORS
+========================= */
+const DARK_BLUE = "#0D1B2A";
+const LIGHT_BLUE = "#415A77";
+const SUCCESS_GREEN = "#2ECC71";
 
 export default function POSCustomerDisplay() {
-  const [display, setDisplay] = useState({ mode: "IDLE", data: null });
+  const [display, setDisplay] = useState({
+    mode: "IDLE",
+    data: null
+  });
 
+  /* =========================
+     SOCKET
+  ========================= */
   useEffect(() => {
-    socket.on("POS_DISPLAY_UPDATE", payload => setDisplay({ mode: "CART", data: payload }));
-    socket.on("POS_DISPLAY_CLEAR", () => setDisplay({ mode: "IDLE", data: null }));
-    socket.on("POS_DISPLAY_STATE", payload => setDisplay(payload));
+    socket.on("POS_DISPLAY_UPDATE", payload =>
+      setDisplay({ mode: "CART", data: payload })
+    );
+
+    socket.on("POS_DISPLAY_STATE", payload =>
+      setDisplay(payload)
+    );
+
+    socket.on("POS_DISPLAY_CLEAR", () =>
+      setDisplay({ mode: "IDLE", data: null })
+    );
 
     return () => {
       socket.off("POS_DISPLAY_UPDATE");
-      socket.off("POS_DISPLAY_CLEAR");
       socket.off("POS_DISPLAY_STATE");
+      socket.off("POS_DISPLAY_CLEAR");
     };
   }, []);
 
+  /* =========================
+     DATA
+  ========================= */
+  const items = display.data?.items ?? [];
+  const total = display.data?.total ?? 0;
+  const paid = display.data?.paid ?? 0;
+  const change = display.data?.change ?? 0;
+  const cashier = display.data?.cashierName ?? "";
+
+  const now = useMemo(() => new Date(), [display.mode]);
+  const dateStr = now.toLocaleDateString("en-GB");
+  const timeStr = now.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+
   return (
-    <Box minHeight="100vh" bgcolor="black" color="white" display="flex" flexDirection="column" px={4} py={2} boxSizing="border-box" overflow="hidden">
-      <Typography variant="h3" align="center">CUSTOMER DISPLAY</Typography>
+    <Box height="100vh" display="flex" bgcolor={DARK_BLUE}>
 
-      {/* CART HEADER */}
-      <Box display="flex" justifyContent="space-between" fontSize="1.8rem" fontWeight="bold" borderBottom="1px solid white" py={1} mt={1}>
-        <Box flex={2}>Name</Box>
-        <Box flex={1} textAlign="center">Qty</Box>
-        <Box flex={1} textAlign="right">Price (RM)</Box>
-      </Box>
+      {/* ================= LEFT PANEL ================= */}
+      <Box
+        flex={1}
+        sx={{
+          backgroundImage: `url("/pos-promo.jpg")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center"
+        }}
+      />
 
-      {/* CART ITEMS */}
-      <Box flex={1} overflowY="auto" mt={1} pr={1}>
-        {(display.data?.items ?? []).map((it, idx) => (
-          <Box key={idx} display="flex" justifyContent="space-between" fontSize="1.6rem" mb={1}>
-            <Box flex={2} sx={{ wordBreak: "break-word" }}>{it.itemName}</Box>
-            <Box flex={1} textAlign="center">{it.quantity}</Box>
-            <Box flex={1} textAlign="right">{(it.itemsubtotal ?? 0).toLocaleString("en-MY",{ minimumFractionDigits: 2 })}</Box>
-          </Box>
-        ))}
-      </Box>
-
-      <Divider sx={{ borderColor: "white", my: 1 }} />
-
-      <Box fontSize="2rem">
-        <Box display="flex" justifyContent="space-between">
-          <strong>TOTAL</strong>
-          <strong>RM {(display.data?.total ?? 0).toLocaleString("en-MY",{ minimumFractionDigits: 2 })}</strong>
-        </Box>
-      </Box>
-
-      {/* CHECKOUT MODAL (CUSTOMER) */}
-      <Modal
-        open={display.mode === "CHECKOUT"}
-        onClose={() => {}}
-        disableEscapeKeyDown
-        sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+      {/* ================= RIGHT PANEL ================= */}
+      <Box
+        flex={1}
+        display="flex"
+        flexDirection="column"
+        bgcolor="white"
+        color="black"
       >
-        <Box sx={{
-          bgcolor: 'black',
-          color: 'white',
-          p: 4,
-          borderRadius: 2,
-          minWidth: 400,
-          maxWidth: 500,
-          textAlign: 'center',
-          boxShadow: 24
-        }}>
-          <Typography variant="h4" mb={2}>PAYMENT SUCCESS</Typography>
 
-          <Box mb={2}>
-            <Row label="TOTAL" value={display.data?.total} />
-            <Row label="PAID" value={display.data?.paid} />
-            <Divider sx={{ borderColor: "white", my: 1 }} />
-            <Row label="CHANGE" value={display.data?.change} bold />
-          </Box>
-
-          <Typography variant="h6" mb={2}>THANK YOU 😊</Typography>
+        {/* ---------- HEADER ---------- */}
+        <Box px={4} py={3}>
+          <Typography fontSize="1.4rem" fontWeight="bold">
+            Date: {dateStr}
+          </Typography>
+          <Typography fontSize="1.4rem" fontWeight="bold">
+            Time: {timeStr}
+          </Typography>
+          <Typography fontSize="1.4rem" fontWeight="bold">
+            Cashier: {cashier || "-"}
+          </Typography>
+          <Box mt={2} sx={{ borderBottom: "3px dotted #999" }} />
         </Box>
-      </Modal>
 
-      {/* IDLE SCREEN */}
-      {display.mode === "IDLE" && !display.data && (
-        <Box position="absolute" top={0} left={0} width="100%" height="100%" bgcolor="black" display="flex" justifyContent="center" alignItems="center">
-          <Typography color="white" variant="h2">PLEASE WAIT</Typography>
+        {/* ---------- ITEM LIST ---------- */}
+        <Box flex={1} px={4} py={3} overflow="auto">
+          {display.mode === "IDLE" && (
+            <Box
+              height="100%"
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+            >
+              <Typography fontSize="2.2rem" fontWeight="bold" color="gray">
+                PLEASE WAIT
+              </Typography>
+            </Box>
+          )}
+
+          {display.mode !== "IDLE" &&
+            items.map((it, idx) => (
+              <Box key={idx} mb={2} display="flex" alignItems="center">
+                <Box width={70}>
+                  <Typography fontSize="1.4rem" fontWeight="bold">
+                    {it.quantity} ×
+                  </Typography>
+                </Box>
+
+                <Box flex={1}>
+                  <Typography fontSize="1.4rem" fontWeight="bold" noWrap>
+                    {it.itemName}
+                  </Typography>
+                </Box>
+
+                <Box width={200} textAlign="right">
+                  <Typography fontSize="1.4rem" fontWeight="bold">
+                    RM {Number(it.itemsubtotal).toFixed(2)}
+                  </Typography>
+                </Box>
+              </Box>
+            ))}
         </Box>
-      )}
+
+        {/* ---------- FOOTER TOTAL ---------- */}
+        <Box
+          px={4}
+          py={3}
+          bgcolor={LIGHT_BLUE}
+          color="white"
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+        >
+          <Typography fontSize="2rem" fontWeight="bold">
+            TOTAL
+          </Typography>
+          <Typography fontSize="2.4rem" fontWeight="bold">
+            RM {total.toFixed(2)}
+          </Typography>
+        </Box>
+
+        {/* ================= BEAUTIFUL PAYMENT SUCCESS DIALOG ================= */}
+        <Dialog
+          open={display.mode === "CHECKOUT"}
+          fullWidth
+          maxWidth="sm"
+          disableEscapeKeyDown
+          onClose={() => {}}
+          PaperProps={{
+            sx: {
+              borderRadius: 4,
+              px: 4,
+              py: 5,
+              textAlign: "center"
+            }
+          }}
+        >
+          <DialogContent>
+
+            {/* ICON */}
+            <CheckCircleIcon
+              sx={{
+                fontSize: "5rem",
+                color: SUCCESS_GREEN,
+                mb: 2
+              }}
+            />
+
+            {/* TITLE */}
+            <Typography
+              fontSize="3rem"
+              fontWeight="bold"
+              letterSpacing={1}
+              mb={3}
+            >
+              PAYMENT SUCCESS
+            </Typography>
+
+            {/* BIG TOTAL */}
+            <Typography
+              fontSize="3.5rem"
+              fontWeight="bold"
+              color={DARK_BLUE}
+            >
+              RM {total.toFixed(2)}
+            </Typography>
+            <Typography fontSize="1.4rem" color="gray" mb={4}>
+              Total Amount
+            </Typography>
+
+            {/* DETAILS */}
+            <Box mb={4}>
+              <Box display="flex" justifyContent="space-between" mb={2}>
+                <Typography fontSize="1.6rem">Paid</Typography>
+                <Typography fontSize="1.6rem">
+                  RM {paid.toFixed(2)}
+                </Typography>
+              </Box>
+
+              <Box
+                display="flex"
+                justifyContent="space-between"
+                pt={2}
+                sx={{ borderTop: "2px dashed #ccc" }}
+              >
+                <Typography fontSize="1.8rem" fontWeight="bold">
+                  Change
+                </Typography>
+                <Typography fontSize="1.8rem" fontWeight="bold">
+                  RM {change.toFixed(2)}
+                </Typography>
+              </Box>
+            </Box>
+
+            {/* FOOTER MESSAGE */}
+            <Typography
+              fontSize="1.8rem"
+              fontWeight="bold"
+              color={LIGHT_BLUE}
+            >
+              Thank you for your purchase ❤️
+            </Typography>
+
+            <Typography fontSize="1.3rem" color="gray" mt={1}>
+              Please wait for staff
+            </Typography>
+
+          </DialogContent>
+        </Dialog>
+
+      </Box>
     </Box>
   );
 }

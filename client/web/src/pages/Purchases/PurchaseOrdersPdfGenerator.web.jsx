@@ -195,8 +195,8 @@ const PurchaseOrdersPdfGenerator = ({ order }) => {
                             
                                 <View style={[{ flexDirection: 'row', justifyContent: 'space-between', margin: 5 }]}>
                                     <Text style={[purchaseStyles.label, { width: '50%' }]}>Total</Text>
-                                    <Text>RM </Text>
-                                    <Text style={[{ width: '30%', textAlign: 'right' }]}>
+                                    <Text style={purchaseStyles.label}>RM </Text>
+                                    <Text style={[purchaseStyles.label, { width: '30%', textAlign: 'right' }]}>
                                         {parseFloat(order.totalAmount).toFixed(2)}
                                     </Text>
                                 </View>
