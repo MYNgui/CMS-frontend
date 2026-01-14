@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import {
-  Box, Typography, TextField, Checkbox,
-  FormControlLabel, Button, Divider, IconButton, InputAdornment
+  Box, Typography, TextField,
+  Button, Divider, IconButton, InputAdornment
 } from '@mui/material';
 import { Close } from '@mui/icons-material';
 import { Formik, Form, Field } from 'formik';
@@ -9,15 +9,89 @@ import * as yup from 'yup';
 import axios from 'axios';
 import UploadPreviewImage from '../../Common/UploadPreviewImage.web';
 
+/* =========================
+   Validation Helpers
+========================= */
+const numberField = (label, min = 0) =>
+  yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === '' || originalValue === null ? null : value
+    )
+    .typeError(`${label} must be a number`)
+    .required(`${label} is required`)
+    .min(min, `${label} must be ${min} or more`);
+
+const optionalNumberField = (label, min = 0, max) => {
+  let schema = yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === '' || originalValue === null ? null : value
+    )
+    .nullable()
+    .typeError(`${label} must be a number`)
+    .min(min, `${label} must be ${min} or more`);
+
+  if (max !== undefined) {
+    schema = schema.max(max, `${label} must be ${max} or less`);
+  }
+
+  return schema;
+};
+
+/* =========================
+   Validation Schema
+========================= */
 const itemValidationSchema = yup.object({
-  itemName: yup.string().required('Item Name is required'),
-  sku: yup.string().required('SKU is required'),
-  unit: yup.string().required('Unit is required'),
-  sellingPrice: yup.number().required('Selling Price is required').min(0, 'Amount must be positive'),
-  costPrice: yup.number().required('Cost Price is required').min(0, 'Amount must be positive'),
-  openingStock: yup.number().required('Opening Stock is required').min(0, 'Must be positive value'),
-  minimumStock: yup.number().required('Min. Stock is required').min(0, 'Must be positive value'),
-  reorderLevel: yup.number().required('Reorder Level is required').min(0, 'Must be positive value'),
+  itemName: yup
+    .string()
+    .trim()
+    .required('Item Name is required')
+    .max(255, 'Item Name is too long'),
+
+  sku: yup
+    .string()
+    .trim()
+    .required('SKU is required')
+    .max(100, 'SKU is too long'),
+
+  unit: yup
+    .string()
+    .trim()
+    .required('Unit is required')
+    .max(50, 'Unit is too long'),
+
+  categoryCode: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(50, 'Category Code is too long'),
+
+  brand: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(255, 'Brand is too long'),
+
+  sellingPrice: numberField('Selling Price', 0),
+
+  costPrice: numberField('Cost Price', 0),
+
+  taxRate: optionalNumberField('Tax Rate', 0, 100),
+
+  openingStock: numberField('Opening Stock', 0),
+
+  minimumStock: numberField('Min. Stock', 0),
+
+  reorderLevel: numberField('Reorder Level', 0),
+
+  description: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(500, 'Description is too long'),
+
+  itemImage: yup.mixed().nullable(),
 });
 
 function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
@@ -62,12 +136,11 @@ function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
     try {
       let imagePath = null;
 
-      if(values.itemImage !== null) {
+      if (values.itemImage !== null) {
         imagePath = await uploadFileInChunks(values.itemImage);
-        //console.log(imagePath);
       }
 
-      if(imagePath !== null) {
+      if (imagePath !== null) {
         values.itemImage = imagePath;
       }
 
@@ -76,14 +149,18 @@ function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
 
       if (item) {
         // Edit existing item
-        res = await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/updateItem/${item.itemCode}`, values);
+        res = await axios.put(
+          `${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/updateItem/${item.itemCode}`,
+          values
+        );
         action = 'U';
       } else {
         // Create new item
-        res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/createitem`, values);
+        res = await axios.post(
+          `${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/createitem`,
+          values
+        );
         action = 'C';
-
-        // Get newly created Item Code
         values.itemCode = res.data.itemCode;
       }
 
@@ -94,54 +171,45 @@ function ItemsFormPage({ item, onSuccess, onClose, previousPage }) {
       alert('Failed to save the item. Please try again.');
     }
   };
-  
+
   const uploadFileInChunks = async (file, chunkSize = 1024 * 1024) => {
     let res = null;
-
     const totalChunks = Math.ceil(file.size / chunkSize);
     const uploadId = Date.now(); // Unique ID for this upload
-  
+
     for (let i = 0; i < totalChunks; i++) {
       const start = i * chunkSize;
       const end = Math.min(start + chunkSize, file.size);
       const chunk = file.slice(start, end);
-  
-      const formData = new FormData();
-      formData.append("chunk", chunk);
-      formData.append("uploadId", uploadId);
-      formData.append("chunkIndex", i);
-      formData.append("totalChunks", totalChunks);
-      //Custom define value
-      formData.append("directory", "items")
-  
-      let response = await fetch(`${import.meta.env.VITE_CMS_BACKEND_URL}/comm/images/uploadImage`, {
-        method: "POST",
-        body: formData,
-      });
 
-      //console.log(response);
+      const formData = new FormData();
+      formData.append('chunk', chunk);
+      formData.append('uploadId', uploadId);
+      formData.append('chunkIndex', i);
+      formData.append('totalChunks', totalChunks);
+      formData.append('directory', 'items');
+
+      const response = await fetch(
+        `${import.meta.env.VITE_CMS_BACKEND_URL}/comm/images/uploadImage`,
+        { method: 'POST', body: formData }
+      );
 
       const resultData = await response.json();
-      if (resultData.fileName) {
-        console.log("Uploaded File Name:", resultData.fileName);
-        //console.log("Uploaded File Path:", resultData.filePath); // Use this to display or access the file
-        //console.log("Uploaded File URL:", resultData.fileURL);
-
+      if (resultData.filePath) {
         res = resultData.filePath;
       }
     }
 
-    console.log("File uploaded in chunks successfully.");
-
     return res;
   };
-
 
   return (
     <Formik
       initialValues={initialValues}
       validationSchema={itemValidationSchema}
       onSubmit={handleSubmit}
+      validateOnBlur
+      validateOnChange
     >
       {({ values, errors, touched }) => (
         <Form style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>

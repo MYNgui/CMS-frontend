@@ -163,16 +163,6 @@ function PurchaseOrdersDetailsPage({ goTo, selectedItemFromMain, setSelectedItem
             onClose={() => setShowSendEmailPage(false)}
             pdfAttachment={pdfAttachment}
           />
-        ) : !selectedItem ? (
-          loading ? renderSkeleton() : (
-            <Box display="flex" justifyContent="center" alignItems="center" height="100%">
-              <Box textAlign="center">
-                <InboxIcon sx={{ fontSize: 80, color: 'text.disabled' }} />
-                <Typography variant="h6" mt={2}>No Purchase Order selected</Typography>
-                <Typography variant="body2" color="text.secondary">Choose from the left to begin.</Typography>
-              </Box>
-            </Box>
-          )
         ) : (
           <Box display="flex" height="100%">
             {/* Sidebar */}

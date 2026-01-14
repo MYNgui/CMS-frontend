@@ -24,7 +24,9 @@ function UsersFormPage({ user, previousPage, onSuccess, onClose }) {
     .matches(
       /^[a-zA-Z0-9_]+$/,
       'Username can only contain letters, numbers, and underscores'
-    ),
+    )
+    .min(3, 'Username length must between 3 to 10')
+    .max(10, 'Username length must between 3 to 10'),
     name: yup.string().required('Name is required'),
     email: yup.string().email('Invalid email').required('Email is required'),
     roleCode: yup.string().required('Role is required'),

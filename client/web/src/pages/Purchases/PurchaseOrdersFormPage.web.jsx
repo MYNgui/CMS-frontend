@@ -1,51 +1,130 @@
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  Box, Typography, IconButton, TextField, MenuItem,
+  Box, Typography, IconButton, TextField,
   Button, InputAdornment, FormControlLabel, Checkbox,
   Paper, Stack
 } from '@mui/material';
-import { Close, RestartAlt, Add } from '@mui/icons-material';
-import { Formik, Form, Field, FieldArray, } from 'formik';
-import { 
-  DataGrid,
-} from '@mui/x-data-grid';
+import { Close, Add } from '@mui/icons-material';
+import { Formik, Form, Field, FieldArray } from 'formik';
+import { DataGrid } from '@mui/x-data-grid';
 import * as yup from 'yup';
 import axios from 'axios';
 import PreviewSupplier from '../Common/PreviewSupplier.web';
 import { Autocomplete } from '@mui/material';
 import UploadPreviewImage from '../Common/UploadPreviewImage.web';
 
+/* =========================
+   Validation Helpers
+========================= */
+const numberField = (label, min = 0, max) => {
+  let schema = yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === '' || originalValue === null ? null : value
+    )
+    .typeError(`${label} must be a number`)
+    .required(`${label} is required`)
+    .min(min, `${label} must be at least ${min}`);
+
+  if (max !== undefined) {
+    schema = schema.max(max, `${label} must be at most ${max}`);
+  }
+
+  return schema;
+};
+
+/* =========================
+   Validation Schema
+========================= */
 const purchaseDetailValidationSchema = yup.object({
-  contactCode: yup.string().required('Supplier Name is required'),
-  orderDate: yup.date().required('Date is required'),
-  orderDetails: yup.array()
-    .of(
-      yup.object().shape({
-        itemCode: yup.string().required('Item is required'),
-        quantity: yup.number()
-          .required('Quantity is required')
-          .min(1, 'Quantity must be at least 1'),
-        unitPrice: yup.number()
-          .required('Unit Price is required')
-          .min(0, 'Unit Price cannot be negative'),
-        discount: yup.number()
-          .min(0, 'Discount must be at least 0%')
-          .max(100, 'Discount must be at most 100%')
-          .typeError('Discount must be a number'),
-      })
-    ).min(1, 'At least one item is required'),
+  contactCode: yup
+    .string()
+    .trim()
+    .required('Supplier Name is required'),
+
+  orderDate: yup
+    .date()
+    .typeError('Invalid date')
+    .required('Date is required'),
+
+  deliveryDate: yup
+    .date()
+    .nullable()
+    .typeError('Invalid delivery date')
+    .min(
+      yup.ref('orderDate'),
+      'Delivery date cannot be earlier than order date'
+    ),
+
+  shippingTerms: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(255, 'Shipping terms too long'),
+
+  paymentTerms: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(255, 'Payment terms too long'),
+
+  remarks: yup
+    .string()
+    .trim()
+    .nullable()
+    .max(1000, 'Remarks too long'),
+
   isOTSChecked: yup.boolean(),
-  totalDiscountPercentage: yup.number()
+
+  totalDiscountPercentage: yup
+    .number()
+    .transform((value, originalValue) =>
+      originalValue === '' || originalValue === null ? null : value
+    )
+    .nullable()
     .when('isOTSChecked', {
       is: true,
-      then: (schema) =>
+      then: schema =>
         schema
-          .required('Required')
+          .required('Discount is required')
           .min(0, 'Must be at least 0')
           .max(100, 'Must be at most 100'),
-      otherwise: (schema) => schema.notRequired(),
+      otherwise: schema => schema.nullable(),
     }),
-  
+
+  orderDetails: yup
+    .array()
+    .of(
+      yup.object().shape({
+        itemCode: yup
+          .string()
+          .trim()
+          .required('Item is required'),
+
+        quantity: yup
+          .number()
+          .transform((v, o) => (o === '' || o === null ? null : v))
+          .typeError('Quantity must be a number')
+          .integer('Quantity must be an integer')
+          .required('Quantity is required')
+          .min(1, 'Quantity must be at least 1'),
+
+        unitPrice: yup
+          .number()
+          .transform((v, o) => (o === '' || o === null ? null : v))
+          .typeError('Unit Price must be a number')
+          .required('Unit Price is required')
+          .min(0, 'Unit Price cannot be negative'),
+
+        discount: yup
+          .number()
+          .transform((v, o) => (o === '' || o === null ? 0 : v))
+          .typeError('Discount must be a number')
+          .min(0, 'Discount cannot be negative')
+          .max(100, 'Discount cannot exceed 100'),
+      })
+    )
+    .min(1, 'At least one item is required'),
 });
 
 function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
@@ -55,7 +134,6 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
   const [supplierList, setSupplierList] = useState([]);
   const [selectedSupplier, setSelectedSupplier] = useState(null);
   const [itemList, setItemList] = useState([]);
-  const dialogRef = useRef();
 
   const initialValues = order || {
     orderCode: '',
@@ -81,7 +159,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
     itemName: '',
     remainingStockQty: 0,
     quantity: 0,
-    unitPrice: 0.00,
+    unitPrice: 0.0,
     discount: 0,
     total: 0,
   };
@@ -104,15 +182,6 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
     },
   ];
 
-  const showDialog = (message, options, type) => {
-    const buttonOptions = options.map(option => ({
-      text: option.buttonText,
-      onClick: option.onClick,
-      className: option.buttonClassName,
-    }));
-    dialogRef.current.open(message, buttonOptions, type);
-  };
-
   const API_URL = `${import.meta.env.VITE_CMS_BACKEND_URL}/crud`;
   const api = axios.create({ baseURL: API_URL });
 
@@ -121,7 +190,7 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
     fetchItemList();
   }, []);
 
-  useEffect(() => {
+   useEffect(() => {
     if(order && order.supplierContactDetails) {
       let selSupplier = order.supplierContactDetails;
       setSelectedSupplier({
@@ -135,60 +204,52 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
   }, [order]);
 
   const fetchSupplierList = async () => {
-    try {
-      const response = await api.get(`/contacts/getContactsByType/SUP`);
-      const resultList = response.data.map(s => ({
+    const res = await api.get(`/contacts/getContactsByType/SUP`);
+    setSupplierList(
+      res.data.map(s => ({
         supplierCode: s.contactCode,
         supplierName: s.displayName,
         supplierAddress1: s.address1,
         supplierAddress2: s.address2,
         supplierAddress3: s.address3,
-      }));
-      setSupplierList(resultList);
-    } catch (err) {
-      console.error('Error fetching supplier list:', err);
-    }
+      }))
+    );
   };
 
   const fetchItemList = async () => {
-    try 
-    {
-      const response = await axios.get(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/getAllItems`);
-      //console.log(response.data);
-
-      setItemList(response.data); 
-    } catch (error) {
-      console.error('Error fetching items:', error);
-    }
+    const res = await axios.get(
+      `${import.meta.env.VITE_CMS_BACKEND_URL}/api/items/getAllItems`
+    );
+    setItemList(res.data);
   };
 
   const handleSubmit = async (values, { resetForm }) => {
     try {
-      let action;
-
       values.orderDetails.forEach(od => {
         od.isItemExists = itemList.some(item => item.itemCode === od.itemCode);
       });
 
       let res;
+      let action;
 
-      if(order) {
+      if (order) {
         action = 'U';
-        // Update purchase order
-        res = await axios.put(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/${order.orderCode}/update`, values);
-      }
-      else {
+        res = await axios.put(
+          `${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/${order.orderCode}/update`,
+          values
+        );
+      } else {
         action = 'C';
-        // Create new purchase order
-        res = await axios.post(`${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/create`, values);
+        res = await axios.post(
+          `${import.meta.env.VITE_CMS_BACKEND_URL}/api/purchases/create`,
+          values
+        );
       }
-      
-      values = res.data;
 
       resetForm();
-      onSuccess(action, values);
-    } catch (error) {
-      console.error('Error saving order:', error);
+      onSuccess(action, res.data);
+    } catch (err) {
+      console.error('Error saving order:', err);
       alert('Failed to save order.');
     }
   };
@@ -198,6 +259,8 @@ function PurchaseOrdersFormPage({ order, previousPage, onSuccess, onClose }) {
       initialValues={initialValues}
       validationSchema={purchaseDetailValidationSchema}
       onSubmit={handleSubmit}
+      validateOnBlur
+      validateOnChange
     >
       {({ values, setFieldValue, setFieldError, setTouched, touched, errors }) => (
         <Form style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
