@@ -1,5 +1,5 @@
 // AppRouter.jsx
-import { BrowserRouter as Router, Routes, Route, Outlet } from "react-router-dom";
+import { HashRouter as Router, Routes, Route, Outlet } from "react-router-dom";
 import ForgotPasswordPage from "./Authentication/ForgotPassword.web";
 import LoginPage from "./Authentication/Login.web";
 import LogoutPage from "./Authentication/Logout.web";

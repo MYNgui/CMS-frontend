@@ -116,6 +116,17 @@ npm install socket.io
 npm install pdfkit
 
 
+--Desktop App--
+mkdir CMS-Desktop
+cd CMS-Desktop
+npm install electron electron-builder wait-on concurrently
+
+copy frontend and backend folders to CMS-Desktop
+in frontend/vite.config.ts, add:
+
+base: "./", 
+
+above 'plugin'
 
 
 --Database--
