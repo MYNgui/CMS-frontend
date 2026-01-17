@@ -47,6 +47,7 @@ touch hooks/useLocation.js
   npm install framer-motion
   npm install dayjs
   npm install socket.io-client
+  npm install pdfjs-dist
 
 
 
@@ -112,6 +113,8 @@ npm install jsonwebtoken
 npm install multer
 npm install nodemailer
 npm install socket.io
+npm install pdfkit
+
 
 
 

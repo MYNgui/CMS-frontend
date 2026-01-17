@@ -22,6 +22,7 @@ import MyProfile from "./Common/MyProfile.web";
 import POSPage from "./Sales/POS/POSPage.web";
 import POSReceiptPage from "./Sales/POS/POSReceiptPage.web";
 import POSCustomerDisplay from "./Sales/POS/POSCustomerDisplay.web";
+import InvoicePrintPage from "./Invoice/InvoicePrintPage.web";
 
 function AppRouter() {
   return (
@@ -59,6 +60,7 @@ function AppRouter() {
               <ManageWarehouseMainForm />
             </ProtectedRoute>
           } />
+          <Route path="invoice/print/:invoiceCode" element={<InvoicePrintPage />} />
           <Route path="warehouse/floor/manage" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/warehouse/floor/manage") || []}>
               <ManageFloorMainForm />

@@ -48,6 +48,7 @@ export default function POSCheckoutDialog({ open, onClose, cart, totals, onCheck
 
       onCheckoutSuccess?.({
         orderCode: res.data.orderCode,
+        invoiceCode: res.data.invoiceCode,
         paidAmount: paid,
         changeAmount: change,
       });

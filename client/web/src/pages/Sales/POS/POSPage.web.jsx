@@ -147,7 +147,7 @@ export default function POSPage() {
   /* =========================
      CHECKOUT SUCCESS HANDLER
   ========================= */
-  const handleCheckoutSuccess = ({ orderCode, paidAmount, changeAmount }) => {
+  const handleCheckoutSuccess = ({ orderCode, invoiceCode, paidAmount, changeAmount }) => {
     // Notify customer display
     socket.emit("POS_DISPLAY_STATE", {
       mode: "CHECKOUT",
@@ -155,7 +155,7 @@ export default function POSPage() {
     });
 
     // Show staff overlay
-    setCheckoutSummary({ orderCode, paidAmount, changeAmount, total: totals });
+    setCheckoutSummary({ orderCode, invoiceCode, paidAmount, changeAmount, total: totals });
 
     // Clear cart
     // setCart([]);
@@ -302,6 +302,19 @@ export default function POSPage() {
               }}
             >
               Go to Receipt
+            </Button>
+
+            <Button
+              variant="contained"
+              fullWidth
+              sx={{ mb: 1, fontSize: '1.25rem' }}
+              onClick={() => {
+                navigate(`/invoice/print/${checkoutSummary.invoiceCode}`);
+                socket.emit("POS_DISPLAY_CLEAR");
+                setCheckoutSummary(null);
+              }}
+            >
+              Go to Invoice
             </Button>
         
             <Button
