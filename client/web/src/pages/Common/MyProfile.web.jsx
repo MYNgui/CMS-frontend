@@ -211,7 +211,7 @@ function MyProfile() {
                 backgroundColor: 'background.paper',
                 p: 2,
                 borderBottom: '1px solid #ccc',
-                zIndex: 1100,
+                zIndex: 1000,
               }}
             >
               <Typography variant="h5">

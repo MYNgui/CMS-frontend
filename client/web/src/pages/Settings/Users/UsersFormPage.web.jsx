@@ -185,7 +185,7 @@ function UsersFormPage({ user, previousPage, onSuccess, onClose }) {
                 backgroundColor: 'background.paper',
                 p: 2,
                 borderBottom: '1px solid #ccc',
-                zIndex: 1100,
+                zIndex: 500,
               }}
             >
               <Typography variant="h5">

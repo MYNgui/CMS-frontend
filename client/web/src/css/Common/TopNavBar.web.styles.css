@@ -1,36 +1,198 @@
+/* ==================================================
+   THEME VARIABLES — LIGHT THEME (DEFAULT)
+================================================== */
+:root {
+  --topnav-bg: #dbeafe;          /* sky-100 */
+  --topnav-toolbar-bg: #e0ecff;  /* softened sky */
+  --profile-card-bg: #ffffff;
+
+  --topnav-border: #bfdbfe;
+  --topnav-shadow: 0 1px 3px rgba(37, 99, 235, 0.15);
+
+  --hover-bg: #c7ddff;
+  --active-bg: #b6d2ff;
+
+  --text-primary: #1e3a8a;       /* blue-900 */
+  --text-secondary: #1e40af;     /* blue-800 */
+  --text-active: #2563eb;        /* blue-600 */
+}
+
+
+/* ==================================================
+   THEME VARIABLES — DARK THEME (MIDNIGHT INDIGO)
+================================================== */
+html[data-theme="dark"] {
+  /* Top nav background */
+  --topnav-bg: #020617;              /* near-black navy */
+  --topnav-toolbar-bg: #020617;
+  --profile-card-bg: #020617;
+
+  /* Borders & depth */
+  --topnav-border: #1e293b;          /* slate-800 */
+  --topnav-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+
+  /* Interaction states */
+  --hover-bg: #1e293b;               /* slate-800 */
+  --active-bg: #273449;              /* muted indigo */
+
+  /* Text */
+  --text-primary: #e5e7eb;           /* gray-200 */
+  --text-secondary: #9ca3af;         /* gray-400 */
+  --text-active: #60a5fa;            /* blue-400 */
+}
+
+
+/* ==================================================
+   TOP NAV BAR
+================================================== */
 .top-nav {
-  background-color: #f8f9fa;
-  color: #2e3a59;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.3s ease-in-out;
+  background-color: var(--topnav-bg);
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--topnav-border);
+  box-shadow: var(--topnav-shadow);
+  backdrop-filter: saturate(180%) blur(6px);
 }
 
-.menu-button {
+.top-nav-toolbar {
+  background-color: var(--topnav-toolbar-bg);
+  min-height: 64px;
+  padding: 0 16px;
+}
+
+/* ==================================================
+   MODULE TRIGGER
+================================================== */
+.module-trigger {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+
+.module-trigger:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-active);
+}
+
+/* ==================================================
+   MODULE DROPDOWN
+================================================== */
+.module-menu {
+  background-color: var(--topnav-toolbar-bg) !important;
+  border: 1px solid var(--topnav-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.module-menu-item {
+  color: var(--text-primary) !important;
+  min-height: 40px;
+  padding: 8px 16px;
+  transition: all 0.25s ease;
+}
+
+.module-menu-item:hover {
+  background-color: var(--hover-bg) !important;
+  color: var(--text-active) !important;
+}
+
+.module-menu-item.active {
+  background-color: var(--active-bg) !important;
+  color: var(--text-active) !important;
+  font-weight: 600;
+}
+
+/* ==================================================
+   MODULE TITLE
+================================================== */
+.module-title {
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  padding-right: 15px !important;
+  color: var(--text-primary) !important;
+}
+
+/* ==================================================
+   SUBMENU BAR
+================================================== */
+.submenu-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 24px;
+}
+
+.submenu-button {
+  color: var(--text-secondary) !important;
   text-transform: none;
-  color: #2e3a59;
-  transition: background-color 0.2s ease-in-out;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background-color: transparent !important;
+  transition: all 0.25s ease;
 }
 
-.menu-button:hover {
-  background-color: rgba(46, 58, 89, 0.05);
+.submenu-button:hover {
+  background-color: var(--hover-bg) !important;
+  color: var(--text-active) !important;
 }
 
-.user-icon {
-  font-size: 35px !important;
-  color: #2e3a59;
+.submenu-button.active {
+  background-color: var(--active-bg) !important;
+  color: var(--text-active) !important;
+  font-weight: 600;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ==================================================
+   THEME TOGGLE BUTTON (FIXED)
+================================================== */
+.top-nav .theme-toggle-button {
+  color: var(--text-primary) !important;
+  border-radius: 8px;
+  transition: all 0.25s ease;
 }
 
-.animated-menu {
-  animation: fadeIn 0.2s ease-in-out;
+/* force SVG icon color */
+.top-nav .theme-toggle-button .MuiSvgIcon-root {
+  color: var(--text-primary) !important;
+}
+
+.top-nav .theme-toggle-button:hover {
+  background-color: var(--hover-bg) !important;
+}
+
+.top-nav .theme-toggle-button:hover .MuiSvgIcon-root {
+  color: var(--text-active) !important;
+}
+
+/* ==================================================
+   AVATAR BUTTON (SCOPED, SAFE)
+================================================== */
+.top-nav .MuiIconButton-root:not(.theme-toggle-button) {
+  color: var(--text-primary);
+}
+
+.top-nav .MuiIconButton-root:not(.theme-toggle-button):hover {
+  background-color: var(--hover-bg);
+}
+
+/* ==================================================
+   PROFILE CARD
+================================================== */
+.profile-card {
+  position: fixed;
+  right: 16px;
+  top: 64px;
+  z-index: 2000;
+}
+
+.profile-card .MuiPaper-root {
+  background-color: var(--profile-card-bg);
+  color: var(--text-primary);
+  border-radius: 10px;
+  border: 1px solid var(--topnav-border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
