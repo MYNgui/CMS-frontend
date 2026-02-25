@@ -11,6 +11,7 @@ import {
     AssignmentInd,
     Print,
     ShoppingCart,
+    RequestQuote,
   } from '@mui/icons-material';
   
   export const menuItems = [
@@ -30,6 +31,15 @@ import {
       //allowedRoles: ['ADM'],
       submenu: [
         { label: 'Items', path: '/inventory/items', },
+      ],
+    },
+    {
+      label: 'Quotation',
+      icon: <RequestQuote />,
+      //allowedRoles: ['ADM'],
+      submenu: [
+        { label: 'RFQ', path: '/quotation/rfq', },
+        { label: 'Sales Quotation', path: '/quotation/sales_quotation', },
       ],
     },
     {

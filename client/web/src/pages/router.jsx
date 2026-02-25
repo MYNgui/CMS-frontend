@@ -23,6 +23,9 @@ import POSPage from "./Sales/POS/POSPage.web";
 import POSReceiptPage from "./Sales/POS/POSReceiptPage.web";
 import POSCustomerDisplay from "./Sales/POS/POSCustomerDisplay.web";
 import InvoicePrintPage from "./Invoice/InvoicePrintPage.web";
+import RFQBasePage from "./RFQ/RFQBasePage.web";
+import SalesQuotationBasePage from "./SalesQuotation/SalesQuotationBasePage.web";
+
 
 function AppRouter() {
   return (
@@ -55,11 +58,24 @@ function AppRouter() {
             <Route path="pos" element={<POSPage />} />
             <Route path="pos/receipt/:orderCode" element={<POSReceiptPage />} />
           </Route>
+          <Route path="/order/sales/pos/display" element={
+            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/sales/pos/display") || []}>
+              <POSCustomerDisplay />
+            </ProtectedRoute>
+          } />
           <Route path="warehouse/manage" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/warehouse/manage") || []}>
               <ManageWarehouseMainForm />
             </ProtectedRoute>
           } />
+          <Route path="quotation" element={
+            <ProtectedRoute allowedRoles={getAllowedRolesForPath("/quotation") || []}>
+              <Outlet />
+            </ProtectedRoute>
+          }>
+            <Route path="rfq" element={<RFQBasePage />} />
+            <Route path="sales_quotation" element={<SalesQuotationBasePage />} />
+          </Route>
           <Route path="invoice/print/:invoiceCode" element={<InvoicePrintPage />} />
           <Route path="warehouse/floor/manage" element={
             <ProtectedRoute allowedRoles={getAllowedRolesForPath("/warehouse/floor/manage") || []}>
@@ -82,12 +98,6 @@ function AppRouter() {
             </ProtectedRoute>
           } />
         </Route>
-
-        <Route path="/order/sales/pos/display" element={
-          <ProtectedRoute allowedRoles={getAllowedRolesForPath("/order/sales/pos/display") || []}>
-            <POSCustomerDisplay />
-          </ProtectedRoute>
-        } />
 
         {/* Auth routes */}
         <Route path="/login" element={<LoginPage />} />

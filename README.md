@@ -48,6 +48,7 @@ touch hooks/useLocation.js
   npm install dayjs
   npm install socket.io-client
   npm install pdfjs-dist
+  npm install @tanstack/react-table
 
 
 
